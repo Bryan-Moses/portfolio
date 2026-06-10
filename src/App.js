@@ -1,266 +1,318 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-scroll';
-import { FaGithub, FaLinkedin, FaEnvelope, FaChevronDown, FaWindows, FaApple, FaShieldAlt, FaGraduationCap, FaBars, FaTimes } from 'react-icons/fa';
-import { VscAzure, VscTerminalPowershell } from 'react-icons/vsc';
-import { MdSecurity, MdComputer, MdCloud, MdSupportAgent, MdManageAccounts, MdPhoneIphone } from 'react-icons/md';
+import { FaGithub, FaLinkedin, FaEnvelope, FaBars, FaTimes, FaArrowRight } from 'react-icons/fa';
+import Terminal from './Terminal';
 import headshot from './headshot.jpeg';
+import {
+  navSections,
+  skills,
+  experience,
+  projects,
+  certifications,
+  socials,
+} from './data';
 import './App.css';
+
+// Adds .revealed when the element scrolls into view; CSS handles the transition.
+function Reveal({ children, className = '' }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || !('IntersectionObserver' in window)) {
+      if (node) node.classList.add('revealed');
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={`reveal ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+function SectionHeading({ index, title }) {
+  return (
+    <div className="section-heading">
+      <span className="section-index">{`// ${index}`}</span>
+      <h2 className="section-title">{title}</h2>
+      <span className="section-rule" />
+    </div>
+  );
+}
 
 function App() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
+    const handleScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const projects = [
-    {
-      title: 'Cross-Platform Intune Fleet Management',
-      description: 'Administer Microsoft Intune across a multi-site enterprise fleet encompassing Windows, macOS, and iOS devices — managing compliance policies, configuration profiles, app deployments, and Proactive Remediations.',
-      tags: ['Intune', 'MDM/MAM', 'Cross-Platform', 'Compliance'],
-    },
-    {
-      title: 'Zero-Touch Autopilot Provisioning',
-      description: 'Deployed Windows Autopilot for zero-touch provisioning across the organization, reducing onboarding time and ensuring consistent security baselines on every new endpoint.',
-      tags: ['Autopilot', 'Windows 11', 'Intune', 'Zero Touch'],
-    },
-    {
-      title: 'Conditional Access & Zero Trust Architecture',
-      description: 'Architected and maintain Conditional Access policies in Microsoft Entra ID, enforcing Zero Trust principles including device compliance gates, MFA requirements, and platform-specific access controls.',
-      tags: ['Entra ID', 'Conditional Access', 'Zero Trust', 'MFA'],
-    },
-    {
-      title: 'Endpoint Security & Defender Onboarding',
-      description: 'Led cross-platform endpoint security initiatives including Microsoft Defender for Endpoint onboarding, Full Disk Access PPPC profiles for macOS, BitLocker key escrow, and Secure Boot remediation fleet-wide.',
-      tags: ['Defender for Endpoint', 'BitLocker', 'macOS', 'Security'],
-    },
-    {
-      title: 'iPad Kiosk Deployment for Multi-Site ADP',
-      description: 'Designed and deployed iPad kiosk configurations via Intune for ADP time clock use across multiple sites, including Wi-Fi profile management, managed app deployment, and Guided Access policies.',
-      tags: ['iOS', 'Kiosk Mode', 'Intune', 'ADP'],
-    },
-    {
-      title: 'PowerShell Fleet Remediation Automation',
-      description: 'Developed and deployed PowerShell and Bash-based Proactive Remediations for fleet-wide debloat operations, unauthorized software detection, and configuration drift remediation.',
-      tags: ['PowerShell', 'Bash', 'Proactive Remediations', 'Automation'],
-    },
-  ];
-
-  const skills = [
-    { name: 'Microsoft Intune', icon: <MdComputer /> },
-    { name: 'Entra ID', icon: <VscAzure /> },
-    { name: 'PowerShell', icon: <VscTerminalPowershell /> },
-    { name: 'Windows 10/11', icon: <FaWindows /> },
-    { name: 'Defender for Endpoint', icon: <MdSecurity /> },
-    { name: 'Microsoft 365', icon: <MdCloud /> },
-    { name: 'End User Support', icon: <MdSupportAgent /> },
-    { name: 'Identity Governance', icon: <MdManageAccounts /> },
-    { name: 'macOS Management', icon: <FaApple /> },
-    { name: 'iOS / iPadOS', icon: <MdPhoneIphone /> },
-  ];
-
-  const experience = [
-    {
-      role: 'IT Engineer',
-      company: 'Dober',
-      location: 'Woodridge, IL',
-      period: 'Sep 2024 - Present',
-      highlights: [
-        'Administer Microsoft Intune across a multi-site enterprise fleet (Windows, macOS, iOS)',
-        'Architect Conditional Access policies enforcing Zero Trust principles in Entra ID',
-        'Deploy Windows Autopilot for zero-touch provisioning with consistent security baselines',
-        'Lead cross-platform endpoint security with Defender for Endpoint, BitLocker, and Secure Boot',
-        'Manage M365 Defender incident response and Automated Investigation & Response workflows',
-      ],
-    },
-    {
-      role: 'Advanced Repair Agent',
-      company: 'Geek Squad - Best Buy',
-      location: 'Joliet, IL',
-      period: 'Feb 2024 - Sep 2024',
-      highlights: [
-        'Diagnosed and repaired hardware/software issues across PCs, mobile devices, and peripherals',
-        'Performed OS reinstallation, data migration, malware remediation, and network troubleshooting',
-      ],
-    },
-  ];
-
   return (
     <div className="App">
+      <div className="bg-grid" aria-hidden="true" />
+
       {/* Navigation */}
       <nav className={`navbar ${scrolled ? 'navbar-scrolled' : ''}`}>
-        <button className="nav-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
+        <Link to="hero" smooth duration={500} className="nav-brand">
+          bryan.moses<span className="brand-cursor">_</span>
+        </Link>
+        <button
+          className="nav-toggle"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle menu"
+        >
           {menuOpen ? <FaTimes /> : <FaBars />}
         </button>
         <div className={`nav-links ${menuOpen ? 'nav-open' : ''}`}>
-          <Link to="hero" smooth duration={500} offset={-80} onClick={() => setMenuOpen(false)}>Home</Link>
-          <Link to="about" smooth duration={500} offset={-80} onClick={() => setMenuOpen(false)}>About</Link>
-          <Link to="skills" smooth duration={500} offset={-80} onClick={() => setMenuOpen(false)}>Skills</Link>
-          <Link to="experience" smooth duration={500} offset={-80} onClick={() => setMenuOpen(false)}>Experience</Link>
-          <Link to="projects" smooth duration={500} offset={-80} onClick={() => setMenuOpen(false)}>Projects</Link>
-          <Link to="certifications" smooth duration={500} offset={-80} onClick={() => setMenuOpen(false)}>Certs & Edu</Link>
-          <Link to="contact" smooth duration={500} offset={-80} onClick={() => setMenuOpen(false)}>Contact</Link>
+          {navSections.map((section, i) => (
+            <Link
+              key={section.id}
+              to={section.id}
+              smooth
+              duration={500}
+              offset={-80}
+              onClick={() => setMenuOpen(false)}
+            >
+              <span className="nav-num">0{i + 1}.</span>
+              {section.label}
+            </Link>
+          ))}
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section id="hero" className="hero">
-        <div className="hero-bg-glow" />
-        <div className="hero-content">
-          <div className="hero-image-wrapper">
-            <img src={headshot} alt="Bryan Moses" className="hero-image" />
-          </div>
-          <h1 className="hero-title">Bryan Moses</h1>
-          <p className="hero-subtitle">Endpoint Engineer | Identity & Security</p>
-          <p className="hero-tagline">
-            Building scalable, secure endpoint solutions with Microsoft Intune and Zero Trust architecture
-          </p>
-          <Link to="about" smooth duration={500} offset={-80} className="scroll-indicator">
-            <FaChevronDown />
-          </Link>
-        </div>
-      </section>
-
-      {/* About Section */}
-      <section id="about" className="section">
-        <div className="section-container">
-          <h2 className="section-title">About Me</h2>
-          <div className="about-content">
-            <p>
-              Endpoint and identity management professional with hands-on expertise in Microsoft Intune,
-              Entra ID, Microsoft Defender for Endpoint, and Zero Trust architecture across multi-site
-              enterprise environments. I specialize in designing device lifecycle management strategies,
-              Conditional Access policies, Autopilot provisioning, and cross-platform endpoint security
-              for Windows, macOS, and iOS fleets.
+      {/* Hero */}
+      <header id="hero" className="hero">
+        <div className="hero-inner">
+          <div className="hero-text">
+            <p className="hero-kicker">$ whoami</p>
+            <h1 className="hero-title">
+              Bryan <span className="accent">Moses</span>
+            </h1>
+            <p className="hero-subtitle">Endpoint Engineer · Identity &amp; Security</p>
+            <p className="hero-tagline">
+              I build secure, scalable device management for Windows, macOS, and iOS fleets -
+              Microsoft Intune, Entra ID, and Zero Trust from provisioning to retirement.
             </p>
+            <div className="hero-actions">
+              <Link to="projects" smooth duration={500} offset={-80} className="btn btn-primary">
+                View Projects <FaArrowRight />
+              </Link>
+              <a
+                href={socials.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-ghost"
+              >
+                <FaLinkedin /> LinkedIn
+              </a>
             </div>
+          </div>
+          <Terminal />
         </div>
+      </header>
+
+      {/* About */}
+      <section id="about" className="section">
+        <Reveal>
+          <SectionHeading index="01" title="About" />
+          <div className="about-grid">
+            <div className="about-text">
+              <p>
+                Endpoint and identity management professional with hands-on expertise in Microsoft
+                Intune, Entra ID, Microsoft Defender for Endpoint, and Zero Trust architecture
+                across multi-site enterprise environments.
+              </p>
+              <p>
+                I specialize in designing device lifecycle management strategies, Conditional
+                Access policies, Autopilot provisioning, and cross-platform endpoint security for
+                Windows, macOS, and iOS fleets.
+              </p>
+              <ul className="about-facts">
+                <li>
+                  <span className="fact-key">location</span>Chicagoland, IL
+                </li>
+                <li>
+                  <span className="fact-key">current</span>IT Engineer @ Dober
+                </li>
+                <li>
+                  <span className="fact-key">certified</span>MD-102 Endpoint Administrator
+                </li>
+              </ul>
+            </div>
+            <div className="about-photo">
+              <div className="photo-frame">
+                <img src={headshot} alt="Bryan Moses" />
+              </div>
+              <span className="photo-badge">● managed device</span>
+            </div>
+          </div>
+        </Reveal>
       </section>
 
-      {/* Skills Section */}
-      <section id="skills" className="section section-alt">
-        <div className="section-container">
-          <h2 className="section-title">Technical Skills</h2>
+      {/* Skills */}
+      <section id="skills" className="section">
+        <Reveal>
+          <SectionHeading index="02" title="Skills" />
           <div className="skills-grid">
-            {skills.map((skill, index) => (
-              <div key={index} className="skill-card">
-                <div className="skill-icon">{skill.icon}</div>
+            {skills.map((skill) => (
+              <div key={skill.name} className="skill-card">
+                <span className="skill-icon">{skill.icon}</span>
                 <span className="skill-name">{skill.name}</span>
               </div>
             ))}
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* Experience Section */}
+      {/* Experience */}
       <section id="experience" className="section">
-        <div className="section-container">
-          <h2 className="section-title">Experience</h2>
-          <div className="experience-timeline">
-            {experience.map((job, index) => (
-              <div key={index} className="experience-card">
-                <div className="experience-header">
-                  <div>
-                    <h3>{job.role}</h3>
-                    <p className="experience-company">{job.company} — {job.location}</p>
-                  </div>
-                  <span className="experience-period">{job.period}</span>
+        <Reveal>
+          <SectionHeading index="03" title="Experience" />
+          <div className="timeline">
+            {experience.map((job) => (
+              <div key={job.company} className="timeline-entry">
+                <div className="timeline-marker" />
+                <div className="timeline-card">
+                  <span className="timeline-period">{job.period}</span>
+                  <h3>{job.role}</h3>
+                  <p className="timeline-company">
+                    {job.company} · {job.location}
+                  </p>
+                  <ul className="timeline-highlights">
+                    {job.highlights.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="experience-highlights">
-                  {job.highlights.map((item, i) => (
-                    <li key={i}>{item}</li>
-                  ))}
-                </ul>
               </div>
             ))}
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* Projects Section */}
-      <section id="projects" className="section section-alt">
-        <div className="section-container">
-          <h2 className="section-title">Projects</h2>
+      {/* Projects */}
+      <section id="projects" className="section">
+        <Reveal>
+          <SectionHeading index="04" title="Projects" />
           <div className="projects-grid">
-            {projects.map((project, index) => (
-              <div key={index} className="project-card">
-                <div className="project-card-accent" />
+            {projects.map((project) => (
+              <article key={project.title} className="project-card">
+                <div className="project-top">
+                  <span className="status-chip">● {project.status}</span>
+                </div>
                 <h3>{project.title}</h3>
                 <p>{project.description}</p>
                 <div className="project-tags">
-                  {project.tags.map((tag, i) => (
-                    <span key={i} className="tag">{tag}</span>
+                  {project.tags.map((tag) => (
+                    <span key={tag} className="tag">
+                      {tag}
+                    </span>
                   ))}
                 </div>
-              </div>
+              </article>
             ))}
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* Certifications Section */}
+      {/* Certifications */}
       <section id="certifications" className="section">
-        <div className="section-container">
-          <h2 className="section-title">Certifications & Education</h2>
+        <Reveal>
+          <SectionHeading index="05" title="Certs & Education" />
           <div className="certs-grid">
-            <a href="https://learn.microsoft.com/en-us/users/BryanMoses-9961/credentials/5A8C25F6145B9F27" target="_blank" rel="noopener noreferrer" className="cert-card cert-card-link">
-              <div className="cert-badge">
-                <FaShieldAlt className="cert-icon" />
-              </div>
-              <h3>MD-102</h3>
-              <p>Endpoint Administrator</p>
-              <span className="cert-issuer">Microsoft Certified</span>
-            </a>
-            <div className="cert-card">
-              <div className="cert-badge cert-badge-progress">
-                <MdManageAccounts className="cert-icon" />
-              </div>
-              <h3>SC-300</h3>
-              <p>Identity & Access Administrator</p>
-              <span className="cert-status">In Progress</span>
-            </div>
-            <div className="cert-card">
-              <div className="cert-badge cert-badge-edu">
-                <FaGraduationCap className="cert-icon" />
-              </div>
-              <h3>B.S. Computer Science</h3>
-              <p>& Artificial Intelligence</p>
-              <span className="cert-issuer">Lewis University — 2024</span>
-            </div>
+            {certifications.map((cert) => {
+              const body = (
+                <>
+                  <span className={`cert-icon cert-${cert.status.replace(' ', '-')}`}>
+                    {cert.icon}
+                  </span>
+                  <div className="cert-info">
+                    <h3>{cert.code}</h3>
+                    <p>{cert.name}</p>
+                    <span className="cert-meta">{cert.issuer}</span>
+                  </div>
+                  <span className={`cert-status status-${cert.status.replace(' ', '-')}`}>
+                    {cert.status}
+                  </span>
+                </>
+              );
+              return cert.link ? (
+                <a
+                  key={cert.code}
+                  href={cert.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cert-card cert-link"
+                >
+                  {body}
+                </a>
+              ) : (
+                <div key={cert.code} className="cert-card">
+                  {body}
+                </div>
+              );
+            })}
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* Contact Section */}
-      <section id="contact" className="section section-alt">
-        <div className="section-container">
-          <h2 className="section-title">Let's Connect</h2>
+      {/* Contact */}
+      <section id="contact" className="section section-contact">
+        <Reveal>
+          <SectionHeading index="06" title="Contact" />
+          <p className="contact-prompt">
+            <span className="terminal-prompt">PS C:\Endpoint&gt;</span> Connect-BryanMoses
+          </p>
           <p className="contact-text">
-            Interested in working together or want to talk endpoint management and identity security? Reach out!
+            Interested in working together, or want to talk endpoint management and identity
+            security? Reach out.
           </p>
           <div className="social-links">
-            <a href="https://github.com/Bryan-Moses" target="_blank" rel="noopener noreferrer" className="social-link">
-              <FaGithub />
-              <span>GitHub</span>
+            <a
+              href={socials.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="social-link"
+            >
+              <FaGithub /> GitHub
             </a>
-            <a href="https://www.linkedin.com/in/bryan-moses-093607250" target="_blank" rel="noopener noreferrer" className="social-link">
-              <FaLinkedin />
-              <span>LinkedIn</span>
+            <a
+              href={socials.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="social-link"
+            >
+              <FaLinkedin /> LinkedIn
             </a>
-            <a href="mailto:bryanmoses@comcast.net" className="social-link">
-              <FaEnvelope />
-              <span>Email</span>
+            <a href={socials.email} className="social-link">
+              <FaEnvelope /> Email
             </a>
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* Footer */}
       <footer className="footer">
-        <p>&copy; {new Date().getFullYear()} Bryan Moses. All rights reserved.</p>
+        <p>
+          © {new Date().getFullYear()} Bryan Moses
+          <span className="footer-sep">·</span>
+          <span className="footer-mono">exit 0</span>
+        </p>
       </footer>
     </div>
   );
