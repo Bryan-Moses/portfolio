@@ -18,11 +18,14 @@ React and Vite portfolio. README.md has the commands and a map of the files.
 ## Design rules
 
 - Colors are tokens at the top of `src/styles.css`, based on Microsoft's Fluent brand ramp. The 3D
-  scene has its own copies in `src/lib/scene.js`; change both.
+  scenes have their own copies in `src/lib/glass.js`, `stack.js` and `symbols.js`; change both.
 - Cyan (`--signal`) goes on dark backgrounds only. On light ones use `--blue`.
 - The magenta to coral pair (`--ai-from`, `--ai-to`) is only for AI content.
-- Headlines are Mona Sans, body is Instrument Sans. The hero name is painted into the 3D scene, so a
-  font change also touches `src/components/Stage.jsx` and `scripts/prerender.js`.
+- Headlines are Mona Sans, body is Instrument Sans. A font change also touches the preloads in
+  `scripts/prerender.js`.
+- The hero and the stack are separate scenes. The hero stays put while the stack slides over it as a
+  sheet, so nothing passes from one to the other. Nothing 3D goes in front of the name or portrait.
+- Stack text alternates left and right, with the stack on the other side.
 - Don't self-host Segoe or use Microsoft product icons as decoration; their licences don't allow it.
   The certification badges are fine. The hero bloom uses symbols drawn for this site
   (`src/lib/symbols.js`); the Microsoft icons in `assets/` stay out of `public/` and the page.
@@ -35,5 +38,6 @@ continuous camera move as they separate, light running through them, magenta at 
 
 - Agree on still images first, then make the clip. Quote the cost and get an OK before generating.
 - Keep the portrait as a separate image on top; never send it to a generator.
-- Keep the six steps in `src/data.js` lined up with the clip, and keep the page complete without it
-  (reduced motion, no JavaScript, slow connections). Phones probably need a vertical version.
+- Keep the six steps in `src/data.js` lined up with the clip (`src/lib/progress.js` has the timing),
+  and keep the page complete without it (reduced motion, no JavaScript, slow connections). Phones
+  probably need a vertical version.

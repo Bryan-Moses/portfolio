@@ -21,7 +21,7 @@ export const navItems = [
   { id: 'contact', label: 'Contact' },
 ];
 
-// Order matters: the 3D scene maps each entry to a layer in the glass stack.
+// Order matters: src/lib/stack.js maps each entry to a layer in the glass stack.
 export const layers = [
   {
     id: 'endpoints',

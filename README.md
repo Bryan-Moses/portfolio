@@ -28,12 +28,15 @@ GitHub Pages serves at bryanmoses.dev.
 | Path | What it does |
 | --- | --- |
 | `src/data.js` | All site content |
-| `src/lib/scene.js` | The glass bloom and stack, drawn with three.js and driven by scroll |
-| `src/lib/symbols.js` | The symbols in the hero bloom, and which layer each one belongs to |
+| `src/lib/bloom.js` | The hero's floating glass tiles, drawn with three.js |
+| `src/lib/symbols.js` | The symbols on those tiles |
+| `src/lib/stack.js` | The glass stack, drawn with three.js and driven by scroll |
+| `src/lib/progress.js` | Which step the stack is on for a given scroll position, with tests |
+| `src/lib/glass.js` | The renderer, lighting and glass both scenes use |
 | `src/lib/policy.js` | The Conditional Access model behind the lab, with tests |
 | `src/components/` | Page sections |
 | `src/styles.css` | All styles |
 | `scripts/prerender.js` | Writes the page to static HTML after the build |
 | `assets/` | Microsoft icons for reference, with a preview page. Not part of the site |
 
-The scene loads after the page does. Without WebGL or JavaScript, all the content is still there.
+The scenes load after the page does. Without WebGL or JavaScript, all the content is still there.

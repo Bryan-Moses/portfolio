@@ -70,13 +70,14 @@ h2 {
 .button-small { padding: 0.55rem 1rem; font-size: 0.9375rem; border-radius: 10px; background: var(--signal); color: var(--ink); }
 .button-small:hover { background: #8df0ff; }
 
-/* Stage: the 3D scene stays put while the hero and steps scroll over it. */
-.stage { position: relative; background: linear-gradient(var(--mist-top), var(--mist-bottom)); }
-.stage-canvas { position: sticky; top: 0; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; }
-.stage-canvas canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
-.is-live .stage-canvas canvas { opacity: 1; }
+/* Stage: the hero stays put while the stack slides over it like a sheet. */
+.stage { position: relative; }
+.hero, .estate { background: linear-gradient(var(--mist-top), var(--mist-bottom)); }
+.hero-canvas, .estate-canvas canvas { display: block; width: 100%; opacity: 0; transition: opacity 0.5s; }
+.is-live .hero-canvas, .is-live .estate-canvas canvas { opacity: 1; }
 
-.hero { position: relative; height: 100vh; height: 100svh; min-height: 36rem; }
+.hero { --portrait: min(70svh, 46vw); position: sticky; top: min(0px, 100svh - 36rem); height: 100vh; height: 100svh; min-height: 36rem; overflow: hidden; }
+.hero-canvas { position: absolute; inset: 0; height: 100%; }
 /* The portrait stands in the middle, with a name either side of it at the height of the face. */
 .hero-name {
   position: absolute;
@@ -87,9 +88,7 @@ h2 {
   font: 700 min(12.4vw, 25svh)/0.92 var(--display);
   letter-spacing: -0.055em;
 }
-.hero { --portrait: min(70svh, 46vw); }
 .hero-name [data-line] { width: max-content; }
-.is-live .hero-name { color: transparent; }
 .hero-portrait {
   position: absolute;
   inset-inline: 0;
@@ -97,14 +96,6 @@ h2 {
   width: auto;
   height: var(--portrait);
   margin-inline: auto;
-  -webkit-mask: linear-gradient(#000 88%, transparent);
-  mask: linear-gradient(#000 88%, transparent);
-}
-.is-live .hero-portrait {
-  -webkit-mask: none;
-  mask: none;
-  transform: translateY(calc(var(--leave, 0) * 260%));
-  opacity: calc((0.9 - var(--leave, 0)) * 20);
 }
 .hero-text {
   position: absolute;
@@ -114,15 +105,30 @@ h2 {
   justify-content: space-between;
 }
 .hero-lead, .hero-side { width: calc(50% - var(--portrait) * 0.54); }
-/* The stack opens where this text was, so it steps aside. */
-.hero-side { transition: opacity 0.25s, visibility 0.25s; }
-.is-leaving .hero-side { opacity: 0; visibility: hidden; }
 .hero-lead { font-size: clamp(1.0625rem, 1.45vw, 1.375rem); line-height: 1.35; font-weight: 500; text-wrap: pretty; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
 
-.estate { position: relative; padding-bottom: 20svh; }
-.step { min-height: 115vh; min-height: 115svh; display: flex; align-items: center; padding-inline: var(--gutter); }
-.step-text { width: min(29rem, 42vw); }
+/* Each step's text is sticky inside its step. It waits at --rest, then the next one arrives right
+   behind it on the other side, so there is no empty stretch between them. */
+.estate {
+  --rest: max(4.5rem, 50svh - 14rem);
+  position: relative;
+  padding-top: var(--rest);
+  border-radius: 40px 40px 0 0;
+  overflow: clip;
+  box-shadow: 0 -4px 24px rgb(6 23 36 / 0.12);
+}
+.estate-canvas { position: absolute; inset: 0; }
+.estate-canvas canvas { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+.step { position: relative; display: flex; align-items: flex-start; min-height: 115vh; min-height: 115svh; padding: 0 var(--gutter) 5rem; }
+.step:nth-of-type(even) { justify-content: flex-end; }
+.step-text {
+  --away: -3vw;
+  position: sticky; top: var(--rest); width: min(29rem, 38vw);
+  opacity: var(--show, 1);
+  transform: translateX(calc((1 - var(--show, 1)) * var(--away)));
+}
+.step:nth-of-type(even) .step-text { --away: 3vw; }
 .step-text p { margin-top: 1.25rem; font-size: 1.1875rem; line-height: 1.5; font-weight: 500; text-wrap: pretty; }
 .tools { margin-top: 1.75rem; padding-left: 1.1rem; border-left: 4px solid var(--blue); font-weight: 600; line-height: 1.75; }
 /* The last step is the Azure and AI one. */
@@ -297,17 +303,17 @@ h2 {
   .stairs .stair-company { font-size: 0.8125rem; }
 }
 
-/* The scene uses the same 9/10 cutoff to stand the stack above the text. */
+/* The scenes use the same 9/10 cutoff. The stack stands above the text here instead of beside it. */
 @media (max-width: 860px), (max-aspect-ratio: 9/10) {
-  .hero { --portrait: auto; height: auto; min-height: 0; padding-top: 1.25rem; }
-  .hero-name { position: static; justify-content: center; gap: 0.2em; font-size: 15.6vw; }
-  .hero-portrait, .is-live .hero-portrait {
+  .hero { --portrait: auto; position: relative; top: auto; height: auto; min-height: 0; padding-top: 1.25rem; }
+  .hero-canvas { height: 100vh; height: 100lvh; }
+  .hero-name { position: relative; inset: auto; justify-content: center; gap: 0.2em; font-size: 15.6vw; }
+  .hero-portrait {
     position: relative; display: block; height: auto; width: min(88%, 30rem);
-    margin: clamp(0rem, 43vw, 15rem) auto 0; transform: none; opacity: 1; -webkit-mask: none; mask: none;
+    margin: clamp(0rem, 43vw, 15rem) auto 0;
   }
-  .hero-text { position: relative; inset: auto; display: block; padding: 1.5rem var(--gutter) 2rem; background: var(--ink); color: #fff; }
+  .hero-text { position: relative; inset: auto; display: block; padding: 1.5rem var(--gutter) calc(2rem + 28px); background: var(--ink); color: #fff; }
   .hero-lead, .hero-side { width: auto; }
-  .is-leaving .hero-side { opacity: 1; visibility: visible; }
   .hero-now { margin-top: 0.75rem; }
   .hero-lead { font-size: 1.1875rem; }
   .hero .button { padding: 0.8rem 1.5rem; font-size: 1rem; }
@@ -317,12 +323,14 @@ h2 {
   .hero .button { background: var(--signal); color: var(--ink); }
   .hero .button-quiet { background: #0f548c; color: #fff; }
 
-  .step { align-items: flex-end; min-height: 130svh; padding-bottom: 6rem; }
-  .step-text { width: 100%; padding: 1.5rem; border-radius: 28px; background: rgb(250 252 255 / 0.86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .estate { --rest: min(42svh, 100svh - 28.5rem); margin-top: -28px; border-radius: 28px 28px 0 0; }
+  .step { min-height: 110svh; padding-bottom: 2rem; }
+  .step-text, .step:nth-of-type(even) .step-text { --away: 0px; width: 100%; padding: 1.5rem; border-radius: 28px; background: rgb(250 252 255 / 0.86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   .step-text h2 { font-size: 2.1rem; }
   .step-text p { margin-top: 0.75rem; font-size: 1.0625rem; }
-  .tools { margin-top: 1rem; font-size: 0.9688rem; line-height: 1.6; }
-  .estate { padding-bottom: 4rem; }
+  .tools { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 1rem; padding: 0; border: 0; font-size: 0.9063rem; line-height: 1.3; }
+  .tools li { padding: 0.3rem 0.65rem; border-radius: 8px; background: rgb(15 108 189 / 0.12); }
+  .step:last-child .tools li { background: rgb(199 62 204 / 0.14); }
 
   .lab-intro, .role { grid-template-columns: minmax(0, 1fr); }
   .lab-board { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
