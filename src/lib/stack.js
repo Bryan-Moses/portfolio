@@ -3,7 +3,7 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { WHITE, clamp, createView, glassGeometry, glassMaterial, lerp, smooth } from './glass';
-import { progressAt, textAt } from './progress';
+import { LANDED, progressAt, textAt } from './progress';
 
 // The request is blue until it reaches the Azure and AI step, where it turns magenta.
 const SIGNAL = new Color('#0f5fc4');
@@ -22,6 +22,8 @@ const SLABS = [
   { step: 6, tint: '#c4e0ff', build: skyline },
 ];
 const STEPS = 6;
+// How close the camera is at each step, starting with the closed stack.
+const ZOOM = [0.88, 1.22, 1.04, 1, 1, 0.86, 0.93];
 
 // The small objects that sit on each slab, so a layer reads at a glance.
 function devices(add) {
@@ -132,7 +134,7 @@ export function createStack({ canvas, root, steps, reducedMotion }) {
     });
     group.add(items);
     stack.add(group);
-    return { step, group, items, objectMaterial, quiet: color.clone().lerp(WHITE, 0.62) };
+    return { step, group, objectMaterial, quiet: color.clone().lerp(WHITE, 0.62) };
   });
 
   const signalMaterial = new MeshStandardMaterial({ color: SIGNAL, emissive: SIGNAL, emissiveIntensity: 0.35, roughness: 0.3 });
@@ -143,25 +145,21 @@ export function createStack({ canvas, root, steps, reducedMotion }) {
   function place(at, { width, height, viewW, viewH, x, y }) {
     const narrow = width / height < 0.9;
     // It rides in closed and comes apart once it has the screen, so the sheet's edge never cuts a layer.
-    const open = smooth(clamp((at - 0.55) / 0.45));
+    const open = smooth(clamp((at - LANDED) / (1 - LANDED)));
     const whole = smooth(clamp(1 - Math.abs(at - 5))); // step 5 shows everything
 
-    const gap = lerp(narrow ? 0.62 : 0.72, 1.95, open) * lerp(1, 0.62, whole);
+    const gap = lerp(0.95, 1.95, open) * lerp(1, 0.62, whole); // closed is just enough for what stands on each layer
     layers.forEach((l, i) => {
       l.y = (i - 2) * gap;
       const active = open * smooth(clamp(1 - Math.abs(at - l.step) * 1.15));
       l.group.position.y = l.y;
-      l.group.rotation.y = (1 - open) * (i - 2) * 0.35;
       const s = lerp(1, 1.08, active);
       l.group.scale.set(s, 1, s);
-      const show = lerp(0.001, 1, open);
-      l.items.scale.set(1, show, 1);
-      l.items.visible = show > 0.02;
       l.objectMaterial.color.copy(l.quiet).lerp(WHITE, Math.max(active, whole));
     });
 
     const i = Math.min(Math.floor(at), STEPS - 1);
-    const t = smooth(at - i);
+    const t = i ? smooth(at - i) : open;
     const between = (of) => lerp(of(i), of(i + 1), t);
 
     // Which height the camera looks at, following the active layer.
@@ -187,14 +185,15 @@ export function createStack({ canvas, root, steps, reducedMotion }) {
 
     // Odd steps have their text on the left, so the stack goes right, and the other way round.
     // It makes a quarter turn on the way across, which leaves the square slabs at the same angle.
-    const side = between((step) => (step === 0 ? 0 : step % 2 ? 1 : -1));
-    const crossing = narrow || at < 1 ? 0 : 1 - Math.abs(side); // steps back to pass between the texts
-    const scale = (narrow ? Math.min(viewW * 0.17, viewH * 0.09) : Math.min(viewH * 0.15, viewW * 0.088)) * lerp(1, 0.86, whole) * lerp(1, 0.8, crossing);
+    const side = between((step) => (step === 0 || step % 2 ? 1 : -1));
+    const crossing = narrow ? 0 : 1 - Math.abs(side); // steps back to pass between the texts
+    const scale = (narrow ? Math.min(viewW * 0.17, viewH * 0.09) : Math.min(viewH * 0.15, viewW * 0.088)) 
+      * lerp(1, 0.8, crossing) * Math.min(between((step) => ZOOM[step]), narrow ? 1 : Infinity);
     stack.scale.setScalar(scale);
     stack.rotation.set(
-      lerp(0.86, 0.5, open) + y * 0.06,
+      lerp(0.56, 0.5, open) + y * 0.06,
       1.5 + at * 0.05 - side * (Math.PI / 4) + x * 0.12,
-      lerp(-0.16, 0, open)
+      0
     );
     const drop = Math.cos(stack.rotation.x) * focus * scale * open;
     stack.position.set(narrow ? 0 : side * viewW * 0.22, (narrow ? viewH * 0.2 : 0) - drop, 0);

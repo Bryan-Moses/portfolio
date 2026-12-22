@@ -122,6 +122,7 @@ h2 {
 .estate-canvas canvas { position: sticky; top: 0; height: 100vh; height: 100lvh; }
 .step { position: relative; display: flex; align-items: flex-start; min-height: 115vh; min-height: 115svh; padding: 0 var(--gutter) 5rem; }
 .step:nth-of-type(even) { justify-content: flex-end; }
+.step:first-of-type { min-height: 145vh; min-height: 145svh; } /* the stack also opens during this one */
 .step-text {
   --away: -3vw;
   position: sticky; top: var(--rest); width: min(29rem, 38vw);

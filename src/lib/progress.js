@@ -2,6 +2,8 @@
 // scroll positions between which its text stands still.
 
 const DRIFT = 0.12; // how much of a step still plays while its text stands still
+// The stack section slides in over the hero. Up to here it is still arriving, and the stack stays closed.
+export const LANDED = 0.35;
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 /** 0 when the scroll is at `start`, then 1 for the first step, 2 for the second and so on. */
@@ -9,7 +11,7 @@ export function progressAt(y, start, holds) {
   const points = [[start, 0]];
   holds.forEach(([from, to], i) => {
     const last = i === holds.length - 1;
-    points.push([from, i + 1 - DRIFT], [to, i + 1 + (last ? 0 : DRIFT)]);
+    points.push([from, i ? i + 1 - DRIFT : LANDED], [to, i + 1 + (last ? 0 : DRIFT)]);
   });
   for (let i = 1; i < points.length; i++) {
     const [y0, p0] = points[i - 1];

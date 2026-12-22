@@ -1,11 +1,16 @@
 import { expect, test } from 'vitest';
-import { progressAt, textAt } from './progress';
+import { LANDED, progressAt, textAt } from './progress';
 
 const holds = [[1000, 1400], [2000, 2400], [3000, 3400]];
 
-test('each step is in the middle of its hold at a whole number', () => {
-  expect(progressAt(1200, 0, holds)).toBeCloseTo(1);
+test('later steps are in the middle of their hold at a whole number, and the last one ends on it', () => {
   expect(progressAt(2200, 0, holds)).toBeCloseTo(2);
+  expect(progressAt(3400, 0, holds)).toBe(3);
+});
+
+test('the stack opens while the first text stands still, not while the section slides in', () => {
+  expect(progressAt(1000, 0, holds)).toBeCloseTo(LANDED);
+  expect(progressAt(1400, 0, holds)).toBeGreaterThan(1);
 });
 
 test('progress runs from 0 to the last step and never goes back', () => {
