@@ -78,11 +78,6 @@ h2 {
 
 .hero { --portrait: min(70svh, 46vw); position: sticky; top: min(0px, 100svh - 36rem); height: 100vh; height: 100svh; min-height: 36rem; overflow: hidden; }
 .hero-canvas { position: absolute; inset: 0; height: 100%; }
-/* Sized by height, like the portrait, so the tiles stay around the head. Its sides fade out for wider windows. */
-video.hero-canvas {
-  inset: 0 auto auto 50%; width: auto; max-width: none; aspect-ratio: 16 / 9; translate: -50%;
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-}
 /* The portrait stands in the middle, with a name either side of it at the height of the face. */
 .hero-name {
   position: absolute;

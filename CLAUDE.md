@@ -45,14 +45,9 @@ don't use Higgsfield here. That film and its clips are in the history at `c62e05
 - Without JavaScript or WebGL the same text is a plain list with everything showing.
 - With reduced motion only one frame is drawn after a change, so check that too.
 
-## The hero loop
+## The hero
 
-Wide windows (at least 1100px and 3:2, `useMode` in `src/lib/use-scene.js`) play an 8-second clip made on
-Higgsfield behind the name and portrait, sized by height so the tiles stay around the head. Everything else
-gets the same tiles as a 3D scene (`bloom.js`), so keep both working. With reduced motion it's a still.
-
-- `npm run loop` (needs ffmpeg) makes `src/assets/hero.mp4` and `hero.webp` from the clip in `assets/higgsfield`.
-  `assets/higgsfield/README.md` has the steps and the prompt.
-- Quote the cost and get an OK before generating anything, and never send the portrait to a generator.
-- The generator drifts to teal and raspberry. `hero.jpg` is corrected to the page's colours, so start from that
-  file, not from the original on Higgsfield.
+Bryan likes the glass icons around the portrait as they are, so leave them alone unless asked. They are drawn
+with three.js (`src/lib/bloom.js`, `symbols.js`) at every size. A Higgsfield clip of them was tried and turned
+down. What it was made from is in `assets/higgsfield`, and the code that played it is in the history at `9342f64`.
+Quote the cost and get an OK before generating anything, and never send the portrait to a generator.

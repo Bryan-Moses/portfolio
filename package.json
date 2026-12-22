@@ -11,7 +11,6 @@
     "preview": "vite preview",
     "test": "vitest run",
     "predeploy": "npm test && npm run build",
-    "loop": "node scripts/loop.js",
     "deploy": "gh-pages -d dist"
   },
   "dependencies": {

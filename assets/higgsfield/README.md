@@ -1,6 +1,7 @@
-# Making the hero loop
+# The hero loop
 
-`CLAUDE.md` has the rules. This is how `clips/hero.mp4` was made, for when it needs redoing. The clips for the
+The site doesn't use this. It was a clip of the hero's glass tiles, turned down for the ones drawn with three.js.
+This is how `clips/hero.mp4` was made. The clips for the
 scroll film that came before the clickable stack are in the history at `c62e055`, with their prompts.
 
 ## Steps
@@ -21,8 +22,6 @@ scroll film that came before the clickable stack are in the history at `c62e055`
    ```bash
    ffmpeg -framerate 30 -i frames/%04d.png -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p -c:v libx264 -crf 17 -preset slow -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -movflags +faststart clips/hero.mp4
    ```
-
-6. `npm run loop`.
 
 ## Prompt
 
