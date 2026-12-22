@@ -46,8 +46,11 @@ the glass from the centre hole out to each object, magenta only at the Azure and
 - The generator drifts to teal and raspberry. The keyframes are corrected to the page's cyan, magenta
   and background gradient, so start clips from these files, not from the originals on Higgsfield.
 - Every keyframe has to face the same way. The model slides the stack well but doesn't turn it, and
-  cross-fades anything that has moved on its layer. Keyframes 2, 4 and 6 still need redoing for this.
-- Raw clips skip and repeat frames. Run them through `assets/higgsfield/even.py` first.
+  cross-fades anything that has moved on its layer.
+- Raw clips skip and repeat frames. Run them through `assets/higgsfield/even.py` first. Finished ones
+  are in `assets/higgsfield/clips/`, named after the keyframes they join, at 30 frames a second.
+- For the page, AV1 at 1080p with a keyframe every 8 frames is about 1 MB a clip and seeks well enough
+  to scrub. H.264 at 1600 pixels wide, a keyframe every 5, is the fallback at about twice that.
 - Quote the cost and get an OK before generating anything.
 - Keep the portrait as a separate image on top; never send it to a generator.
 - Keep the page complete without the clips (reduced motion, no JavaScript, slow connections). Phones
