@@ -6,6 +6,7 @@ export default function Stage() {
   const stage = useRef(null);
   const canvas = useRef(null);
   const name = useRef(null);
+  const face = useRef(null);
   const [live, setLive] = useState(false);
 
   useEffect(() => {
@@ -21,6 +22,7 @@ export default function Stage() {
           canvas: canvas.current,
           stage: stage.current,
           nameEl: name.current,
+          portraitEl: face.current,
           steps: [...stage.current.querySelectorAll('[data-step]')],
           reducedMotion,
         });
@@ -47,14 +49,16 @@ export default function Stage() {
         <h1 className="hero-name" ref={name}>
           <span data-line>{first}</span> <span data-line>{last}</span>
         </h1>
-        <img className="hero-portrait" src={portrait} width="800" height="740" alt="Bryan Moses, smiling, in a navy blazer and white shirt" fetchPriority="high" />
+        <img className="hero-portrait" ref={face} src={portrait} width="800" height="740" alt="Bryan Moses, smiling, in a navy blazer and white shirt" fetchPriority="high" />
         <div className="hero-text">
           <p className="hero-lead">{profile.lead}</p>
-          <p className="hero-now">{profile.now}</p>
-          <p className="hero-actions">
-            <a className="button" href={`mailto:${profile.email}`}>Email me</a>
-            <a className="button button-quiet" href={profile.linkedin}>LinkedIn</a>
-          </p>
+          <div className="hero-side">
+            <p className="hero-now">{profile.now}</p>
+            <p className="hero-actions">
+              <a className="button" href={`mailto:${profile.email}`}>Email me</a>
+              <a className="button button-quiet" href={profile.linkedin}>LinkedIn</a>
+            </p>
+          </div>
         </div>
       </header>
 
