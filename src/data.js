@@ -21,43 +21,50 @@ export const navItems = [
   { id: 'contact', label: 'Contact' },
 ];
 
-// Order matters: the 3D scene maps each entry to a layer in the glass stack.
+// From the top of the glass stack to the bottom, then the thread that runs through it. `name` is the label
+// beside the stack and `title` heads the tooltip. src/lib/stack.js draws a layer for each id.
 export const layers = [
   {
-    id: 'endpoints',
-    title: 'Endpoints',
-    body: 'Where I started. Windows, macOS, iPhone and iPad, enrolled without anyone touching them and kept in line by policy instead of by hand.',
-    tools: ['Intune', 'Windows Autopilot', 'Apple Automated Device Enrollment', 'Platform SSO', 'Update rings', 'Remediations'],
-  },
-  {
-    id: 'identity',
-    title: 'Identity',
-    body: 'Every request starts with who is asking. I design the Conditional Access, role and app permission controls that decide what happens next.',
-    tools: ['Entra ID', 'Conditional Access', 'Privileged Identity Management', 'App registrations', 'Authentication policies', 'Identity governance'],
-  },
-  {
-    id: 'm365',
-    title: 'Microsoft 365',
-    body: 'The part people actually work in. I run cloud-native and hybrid tenants so that mail, apps and files stay reachable and stay protected.',
-    tools: ['Microsoft 365', 'Exchange Online, including hybrid', 'App protection (MAM)', 'App packaging and deployment'],
+    id: 'cloud',
+    name: 'Azure and AI',
+    title: 'Azure and AI, the layer I’m building now',
+    body: 'I’m widening from devices and identity to the whole Microsoft cloud: how it is architected, and how AI agents get identities, limits and oversight of their own.',
+    tools: ['Cloud architecture', 'AI security', 'AI governance controls', 'Agentic workflows', 'OpenClaw'],
   },
   {
     id: 'security',
+    name: 'Security',
     title: 'Security',
     body: 'Baselines keep most trouble out. For the rest, I hunt with KQL and chase down compromised accounts, unmanaged devices and configuration drift.',
     tools: ['Defender for Endpoint', 'KQL threat hunting', 'Attack surface reduction', 'BitLocker and FileVault', 'Windows Hello for Business', 'Security baselines'],
   },
   {
+    id: 'm365',
+    name: 'Microsoft 365',
+    title: 'Microsoft 365',
+    body: 'The part people actually work in. I run cloud-native and hybrid tenants so that mail, apps and files stay reachable and stay protected.',
+    tools: ['Microsoft 365', 'Exchange Online, including hybrid', 'App protection (MAM)', 'App packaging and deployment'],
+  },
+  {
+    id: 'identity',
+    name: 'Identity',
+    title: 'Identity',
+    body: 'Every request starts with who is asking. I design the Conditional Access, role and app permission controls that decide what happens next.',
+    tools: ['Entra ID', 'Conditional Access', 'Privileged Identity Management', 'App registrations', 'Authentication policies', 'Identity governance'],
+  },
+  {
+    id: 'endpoints',
+    name: 'Endpoints',
+    title: 'Endpoints',
+    body: 'Where I started. Windows, macOS, iPhone and iPad, enrolled without anyone touching them and kept in line by policy instead of by hand.',
+    tools: ['Intune', 'Windows Autopilot', 'Apple Automated Device Enrollment', 'Platform SSO', 'Update rings', 'Remediations'],
+  },
+  {
     id: 'automation',
+    name: 'Automation',
     title: 'Automation runs through all of it',
     body: 'If I have to do it twice, I script it. Provisioning, reporting, investigations and bulk changes all go through code.',
     tools: ['PowerShell', 'Microsoft Graph', 'Bash', 'Proactive Remediations'],
-  },
-  {
-    id: 'cloud',
-    title: 'Azure and AI, the layer I’m building now',
-    body: 'I’m widening from devices and identity to the whole Microsoft cloud: how it is architected, and how AI agents get identities, limits and oversight of their own.',
-    tools: ['Cloud architecture', 'AI security', 'AI governance controls', 'Agentic workflows', 'OpenClaw'],
   },
 ];
 

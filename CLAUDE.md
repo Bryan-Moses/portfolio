@@ -18,21 +18,36 @@ React and Vite portfolio. README.md has the commands and a map of the files.
 ## Design rules
 
 - Colors are tokens at the top of `src/styles.css`, based on Microsoft's Fluent brand ramp. The 3D
-  scene has its own copies in `src/lib/scene.js`; change both.
+  scenes have their own copies in `src/lib/glass.js`, `stack.js`, `slabs.js` and `symbols.js`; change both.
 - Cyan (`--signal`) goes on dark backgrounds only. On light ones use `--blue`.
 - The magenta to coral pair (`--ai-from`, `--ai-to`) is only for AI content.
-- Headlines are Mona Sans, body is Instrument Sans. The hero name is painted into the 3D scene, so a
-  font change also touches `src/components/Stage.jsx` and `scripts/prerender.js`.
+- Headlines are Mona Sans, body is Instrument Sans. A font change also touches the preloads in
+  `scripts/prerender.js`.
+- The hero and the stack are separate scenes. The hero stays put while the stack slides over it as a
+  sheet, so nothing passes from one to the other. Nothing 3D goes in front of the name or portrait.
 - Don't self-host Segoe or use Microsoft product icons as decoration; their licences don't allow it.
-  The certification badges are fine.
+  The certification badges are fine. The hero bloom uses symbols drawn for this site
+  (`src/lib/symbols.js`); the Microsoft icons in `assets/` stay out of `public/` and the page.
 - If the palette changes, regenerate `favicon.*`, `logo*.png` and `og.jpg` in `public/`.
 
-## Planned: replace the 3D scroll scene
+## The stack
 
-The plan is a Higgsfield clip scrubbed by scroll: frosted glass layers in a pale blue studio, one
-continuous camera move as they separate, light running through them, magenta at the AI layer.
+One screen, drawn live with three.js. You click a layer or its label and a tooltip opens beside it. It is
+not a clip and doesn't follow the scroll: a Higgsfield film scrubbed by scrolling was tried and dropped, so
+don't use Higgsfield here. That film and its clips are in the history at `c62e055`.
 
-- Agree on still images first, then make the clip. Quote the cost and get an OK before generating.
-- Keep the portrait as a separate image on top; never send it to a generator.
-- Keep the six steps in `src/data.js` lined up with the clip, and keep the page complete without it
-  (reduced motion, no JavaScript, slow connections). Phones probably need a vertical version.
+- The labels and tooltips are HTML, so they work with a keyboard and a screen reader. `stack.js` only moves
+  them, to keep them on the layers. Every layer has to open from its label as well as from the glass.
+- `layers` in `src/data.js` runs from the top of the stack down, then automation, which is the thread. A new
+  layer also needs a slab in `src/lib/slabs.js`.
+- Beside the stack on wide windows, the tooltip goes under it on narrow ones. The cutoff is a media query that
+  is in both `styles.css` and `stack.js`.
+- Without JavaScript or WebGL the same text is a plain list with everything showing.
+- With reduced motion only one frame is drawn after a change, so check that too.
+
+## The hero
+
+Bryan likes the glass icons around the portrait as they are, so leave them alone unless asked. They are drawn
+with three.js (`src/lib/bloom.js`, `symbols.js`) at every size. A Higgsfield clip of them was tried and turned
+down. What it was made from is in `assets/higgsfield`, and the code that played it is in the history at `9342f64`.
+Quote the cost and get an OK before generating anything, and never send the portrait to a generator.

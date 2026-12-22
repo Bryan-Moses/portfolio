@@ -13,6 +13,12 @@ test('all content is in the prerendered page', () => {
   }
 });
 
+test('without JavaScript every layer is open, with nothing to click', () => {
+  for (const { body, tools } of layers) for (const line of [body, ...tools]) expect(text).toContain(line);
+  expect(html).not.toContain('hidden=""');
+  expect(html).not.toContain('layer-label');
+});
+
 test('every dock link and career step points at a real section', () => {
   for (const { id } of [...navItems, ...roles]) expect(html).toContain(`id="${id}"`);
 });
