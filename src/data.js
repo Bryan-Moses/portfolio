@@ -1,4 +1,6 @@
 // All of the site's copy lives here. Edit this file to update the site.
+import associateBadge from './assets/badge-associate.svg?no-inline';
+import aiLeaderBadge from './assets/badge-ai-transformation-leader.svg?no-inline';
 
 export const profile = {
   name: 'Bryan Moses',
@@ -174,15 +176,20 @@ export const certs = [
   {
     code: 'SC-300',
     name: 'Identity and Access Administrator Associate',
+    badge: associateBadge,
+    href: 'https://learn.microsoft.com/en-us/users/BryanMoses-9961/credentials/2E40C039A15AF03A',
   },
   {
     code: 'MD-102',
     name: 'Endpoint Administrator Associate',
+    badge: associateBadge,
     href: 'https://learn.microsoft.com/en-us/users/BryanMoses-9961/credentials/5A8C25F6145B9F27',
   },
   {
     code: 'AB-731',
     name: 'AI Transformation Leader',
+    badge: aiLeaderBadge,
+    href: 'https://learn.microsoft.com/en-us/users/BryanMoses-9961/credentials/663BB213DD26802A',
   },
 ];
 

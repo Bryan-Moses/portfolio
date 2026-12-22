@@ -15,9 +15,10 @@ const fonts = [/^big-shoulders-latin-opsz.*\.woff2$/, /^instrument-sans-latin-wg
   .join('\n    ');
 
 // The server build writes asset URLs its own way; point them at the client build.
-const portrait = find(/^bryan-.*\.webp$/);
-const app = render().replace(/src="[^"]*bryan-[^"]*\.webp"/g, `src="${portrait}"`)
-  .replace(/href="[^"]*\/bryan-[^"]*\.webp"/g, `href="${portrait}"`);
+const app = render().replace(/(src|href)="[^"]*?([^"/]+\.(?:webp|svg))"/g, (_, attr, file) => {
+  if (!files.includes(file)) throw new Error(`${file} is in the page but not in dist/assets`);
+  return `${attr}="./assets/${file}"`;
+});
 
 const page = await readFile('dist/index.html', 'utf8');
 if (!page.includes('<!--app-->')) throw new Error('dist/index.html has no <!--app--> placeholder');

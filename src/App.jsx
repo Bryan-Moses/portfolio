@@ -35,9 +35,10 @@ export default function App() {
             <ul className="cert-list">
               {certs.map((cert) => (
                 <li key={cert.code}>
+                  <img className="cert-badge" src={cert.badge} width="300" height="300" alt="" loading="lazy" />
                   <span className="cert-code">{cert.code}</span>
                   <span className="cert-name">{cert.name}</span>
-                  {cert.href && <a href={cert.href}>Verify on Microsoft Learn</a>}
+                  {cert.href && <a href={cert.href}>Verify on Microsoft Learn<span className="sr-only">: {cert.code}</span></a>}
                 </li>
               ))}
             </ul>

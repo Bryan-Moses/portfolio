@@ -7,7 +7,10 @@ const text = html.replace(/<!--.*?-->/g, '').replace(/&amp;/g, '&');
 
 test('all content is in the prerendered page', () => {
   for (const item of [...layers, ...roles, ...work]) expect(text).toContain(item.title);
-  for (const cert of certs) expect(text).toContain(cert.code);
+  for (const cert of certs) {
+    expect(text).toContain(cert.code);
+    expect(html).toContain(`href="${cert.href}"`);
+  }
 });
 
 test('every dock link and career step points at a real section', () => {

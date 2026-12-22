@@ -229,7 +229,8 @@ h2 {
 .certs :focus-visible { outline-color: var(--signal); }
 .cert-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
 .cert-list li { display: flex; flex-direction: column; align-items: flex-start; }
-.cert-code { font: 900 clamp(4rem, 8.2vw, 7.4rem)/0.9 var(--display); letter-spacing: -0.02em; color: var(--mist-top); white-space: nowrap; }
+.cert-badge { width: min(100%, 13rem); height: auto; margin-left: -0.5rem; }
+.cert-code { margin-top: 1.25rem; font: 900 clamp(4rem, 8.2vw, 7.4rem)/0.9 var(--display); letter-spacing: -0.02em; color: var(--mist-top); white-space: nowrap; }
 .cert-name { margin-top: 0.75rem; font-size: 1.1875rem; font-weight: 600; line-height: 1.35; }
 .cert-list a { margin-top: 0.4rem; }
 .degree { margin-top: 3.5rem; font-size: 1.1875rem; }
