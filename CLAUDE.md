@@ -13,8 +13,6 @@ React and Vite portfolio. README.md has the commands and a map of the files.
 
 - Merging to `main` does not publish. `npm run deploy` builds the current checkout and replaces the
   live site, so deploy only when asked, and from a checkout that has everything already live.
-- The film in the repo is a low-quality stand-in for now, so run `npm run film` before deploying. The live
-  site has the full-quality one.
 - After a deploy, GitHub Pages takes about a minute to serve the new build.
 
 ## Design rules
@@ -33,32 +31,27 @@ React and Vite portfolio. README.md has the commands and a map of the files.
   (`src/lib/symbols.js`); the Microsoft icons in `assets/` stay out of `public/` and the page.
 - If the palette changes, regenerate `favicon.*`, `logo*.png` and `og.jpg` in `public/`.
 
-## Planned: Higgsfield clips in place of the 3D scenes
+## The clips
 
-`assets/higgsfield/README.md` has the status of each clip, the steps and the prompts.
+Wide windows (at least 1100px and 3:2, `useMode` in `src/lib/use-scene.js`) play clips made on Higgsfield.
+Smaller ones, phones, and browsers that can't decode them get the 3D scenes, so keep both working.
+`assets/higgsfield/README.md` has the steps and prompts.
 
-Agreed look: satin frosted glass in the page's pale blue studio, light running through fine lines in
-the glass from the centre hole out to each object, magenta only at the Azure and AI layer.
+Look: satin frosted glass in the page's pale blue studio, light running through fine lines in the glass from the
+centre hole out to each object, magenta only at the Azure and AI layer.
 
-- **Stack:** six 4-second clips, scrubbed by scroll, each running from one keyframe to the next. The
-  keyframes are in `assets/higgsfield/keyframes/`: the closed stack, then one per step in
-  `src/data.js`. `src/lib/progress.js` has the timing; a whole number is a keyframe.
-- **Hero:** one 8-second loop that starts and ends on `hero.jpg`, behind the name and portrait.
-- **Model:** MAGI-2 at 1080p (`magi_2`, `start_image` and `end_image`), 2.5 credits a second, 4 seconds
-  at least. Higgsfield quotes a price even for models the plan won't run, so check
-  `show_usage_limits` before choosing a different one.
-- The generator drifts to teal and raspberry. The keyframes are corrected to the page's cyan, magenta
-  and background gradient, so start clips from these files, not from the originals on Higgsfield.
-- Every keyframe has to face the same way. The model slides the stack well but doesn't turn it, and
-  cross-fades anything that has moved on its layer.
-- Raw clips skip and repeat frames. Run them through `assets/higgsfield/even.py` first. Finished ones
-  are in `assets/higgsfield/clips/`, named after the keyframes they join, at 30 frames a second.
-- After adding a clip, `npm run film` (needs ffmpeg) joins them into `src/assets/film.mp4`, about 1.6 MB
-  a clip. Missing clips become cross-fades. The film in the repo is a low-quality stand-in until all
-  six are there. It is H.264 because that seeks more than twice as fast as AV1.
-- `src/lib/film.js` plays it by scroll in windows of at least 1100px and 3:2. Smaller ones, and any
-  where the film won't load, get the 3D stack.
-- Quote the cost and get an OK before generating anything.
-- Keep the portrait as a separate image on top; never send it to a generator.
-- Keep the page complete without the clips (no JavaScript, slow connections). With reduced motion the
-  film cuts from step to step. Phones keep the 3D stack until there is a vertical set.
+- **Stack:** six clips in `assets/higgsfield/clips/`, each running from one keyframe to the next. `npm run film`
+  (needs ffmpeg) joins them into `src/assets/film.mp4` and writes `film.json`, which the player needs. Run it
+  after changing a clip, and commit both.
+- **Playing it:** the scroll is the playhead. `reel.js` decodes frames ahead with WebCodecs, because seeking a
+  `<video>` was choppy. `progress.js` sets the pace: the picture slows at each step but never stops while you
+  scroll, and a spring evens out mouse-wheel clicks. Every frame in the film moves the picture equally far, so the
+  pace is set there and nowhere else.
+- **Hero:** an 8-second loop behind the name and portrait, sized by height so the tiles stay around the head.
+- Quote the cost and get an OK before generating anything, and never send the portrait to a generator.
+- The generator drifts to teal and raspberry. The keyframes are corrected to the page's colours, so start clips
+  from these files, not from the originals on Higgsfield.
+- Everything on a slab has to sit in the same place in every keyframe. The model slides the stack well but doesn't
+  turn it, and cross-fades anything that has moved on its layer.
+- Keep the page complete without the clips (no JavaScript, slow connections). With reduced motion the film cuts
+  from step to step and the hero is a still. Phones keep the 3D scenes until there is a vertical set.

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import film from '../assets/film.json';
 import { layers } from '../data';
-import { LANDED, progressAt, settle, sideAt, textAt } from './progress';
+import { LANDED, createSpring, progressAt, settle, sideAt, textAt } from './progress';
 
 const holds = [[1000, 1400], [2000, 2400], [3000, 3400]];
 
@@ -52,6 +52,32 @@ test('the picture is closed until it lands, sits on each step and ends on the la
   for (let p = 0; p <= 3; p += 0.01) {
     expect(settle(p, 3)).toBeGreaterThanOrEqual(before);
     before = settle(p, 3);
+  }
+});
+
+test('the picture never stops between the first step and the last, and never races', () => {
+  let slowest = Infinity;
+  let fastest = 0;
+  for (let y = 1400; y < 3000; y += 10) {
+    const moved = settle(progressAt(y + 10, 0, holds), 3) - settle(progressAt(y, 0, holds), 3);
+    slowest = Math.min(slowest, moved);
+    fastest = Math.max(fastest, moved);
+  }
+  expect(slowest).toBeGreaterThan(0);
+  expect(fastest / slowest).toBeLessThan(10);
+});
+
+test('the spring reaches its target without overshooting, however long the frames are', () => {
+  for (const frame of [1 / 144, 1 / 60, 1 / 10]) {
+    const spring = createSpring();
+    let at = 0;
+    for (let t = 0; t < 2; t += frame) {
+      const next = spring.step(at, 100, frame);
+      expect(next).toBeGreaterThanOrEqual(at);
+      expect(next).toBeLessThanOrEqual(100);
+      at = next;
+    }
+    expect(at).toBeCloseTo(100, 1);
   }
 });
 

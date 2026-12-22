@@ -1,22 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { layers } from '../data';
-import { useScene } from '../lib/use-scene';
-
-// The film is 16:9 with room for the text beside the stack. Narrower windows get the 3D stack instead.
-const FITS_FILM = '(min-width: 1100px) and (min-aspect-ratio: 3/2)';
+import { useMode, useScene } from '../lib/use-scene';
 
 export default function Stack() {
   const estate = useRef(null);
   const picture = useRef(null);
-  const [mode, setMode] = useState(null);
-
-  useEffect(() => {
-    const fits = window.matchMedia(FITS_FILM);
-    const choose = () => setMode(fits.matches && !navigator.connection?.saveData ? 'film' : 'scene');
-    choose();
-    fits.addEventListener('change', choose);
-    return () => fits.removeEventListener('change', choose);
-  }, []);
+  const [mode, setMode] = useMode();
 
   const live = useScene(async (reducedMotion) => {
     const root = estate.current;
@@ -25,7 +14,7 @@ export default function Stack() {
     if (mode === 'film') {
       try {
         const { createFilm } = await import('../lib/film');
-        return await createFilm({ video: element, ...shared });
+        return await createFilm({ canvas: element, onFail: () => setMode('scene'), ...shared });
       } catch (error) {
         setMode('scene');
         throw error;
@@ -38,9 +27,8 @@ export default function Stack() {
   return (
     <section className={live ? 'estate is-live' : 'estate'} id="stack" aria-label="What I look after" ref={estate}>
       <div className="estate-canvas" aria-hidden="true">
-        {mode === 'film'
-          ? <video key="film" ref={picture} muted playsInline preload="auto" disablePictureInPicture tabIndex={-1} />
-          : <canvas key="scene" ref={picture} />}
+        {/* A new canvas for each, because one that has drawn in 2D can't switch to 3D. */}
+        <canvas key={mode === 'film' ? 'film' : 'scene'} ref={picture} />
       </div>
       {layers.map((layer) => (
         <article className="step" key={layer.id}>

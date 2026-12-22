@@ -1,11 +1,13 @@
 // Where the stack is for a given scroll position. `holds` has a [from, to] pair for each step: the
 // scroll positions between which its text stands still.
 
-const DRIFT = 0.12; // how much of a step still plays while its text stands still
+const DRIFT = 0.2; // how much of a step still plays while its text stands still
+const GLIDE = 0.25; // how fast the picture still moves as it passes a step, against its average speed
 // The stack section slides in over the hero. Up to here it is still arriving, and the stack stays closed.
 export const LANDED = 0.35;
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
-const smooth = (t) => t * t * (3 - 2 * t);
+// From 0 to 1, leaving at speed `out` and arriving at speed `into`.
+const ease = (t, out, into) => t * t * (3 - 2 * t) + out * t * (1 - t) ** 2 - into * t * t * (1 - t);
 
 /** 0 when the scroll is at `start`, then 1 for the first step, 2 for the second and so on. */
 export function progressAt(y, start, holds) {
@@ -22,11 +24,32 @@ export function progressAt(y, start, holds) {
   return holds.length;
 }
 
-/** Progress as the picture should follow it: slowing into each step, and closed until it has landed. */
+/**
+ * Progress as the picture should follow it: slower past each step but never stopped, so scrolling always
+ * moves something. It is still only when closed, before the section has landed, and at the end.
+ */
 export function settle(p, last) {
-  if (p < 1) return smooth(clamp01((p - LANDED) / (1 - LANDED)));
+  if (p < 1) return ease(clamp01((p - LANDED) / (1 - LANDED)), 0, GLIDE * (1 - LANDED));
   const i = Math.min(Math.floor(p), last - 1);
-  return i + smooth(p - i);
+  return i + ease(p - i, GLIDE, i === last - 1 ? 0 : GLIDE);
+}
+
+/**
+ * A spring that catches up with a moving target without overshooting. A mouse wheel scrolls in jumps; this
+ * keeps the speed even from one click to the next instead of starting and stopping with each.
+ */
+export function createSpring(stiffness = 9) {
+  let speed = 0;
+  return {
+    step(at, target, seconds) {
+      const gap = at - target;
+      const pull = speed + stiffness * gap;
+      const fade = Math.exp(-stiffness * seconds);
+      speed = (speed - stiffness * pull * seconds) * fade;
+      return target + (gap + pull * seconds) * fade;
+    },
+    get speed() { return speed; },
+  };
 }
 
 /** Which side the stack is on, from 1 (right) to -1 (left). It stays opposite the text, and starts on the right. */

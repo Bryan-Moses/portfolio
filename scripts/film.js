@@ -1,45 +1,43 @@
-// Joins the clips in assets/higgsfield/clips into the film the stack plays, and notes the frame
-// each step sits on. A clip that isn't there yet becomes a cross-fade between its two keyframes.
+// Joins the clips in assets/higgsfield/clips into the film the stack plays, and makes the hero's loop.
+// Each clip starts on the keyframe the one before it ended on, so that frame is only kept once.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
-const FPS = 30;
-const STAND_IN = 4; // seconds
-const source = 'assets/higgsfield';
-const keys = readdirSync(`${source}/keyframes`).filter((f) => /^\d/.test(f)).sort().map((f) => `${source}/keyframes/${f}`);
+const FPS = 60;
+const GROUP = 8; // frames from one that stands alone to the next. The player decodes a group at a time.
+const clips = 'assets/higgsfield/clips';
+const bt709 = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart'];
+const ffmpeg = (...args) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' });
+const packets = (file) => execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'packet=pos,size,flags', '-of', 'csv=p=0', file], { encoding: 'utf8' })
+  .trim().split('\n').map((line) => { const [size, pos, flags] = line.split(','); return { size: +size, pos: +pos, key: flags.startsWith('K') }; });
 
-const inputs = [];
-const filters = [];
+const steps = readdirSync(clips).filter((f) => /^\d-\d\.mp4$/.test(f)).sort();
+steps.forEach((f, i) => { if (f !== `${i}-${i + 1}.mp4`) throw new Error(`Expected ${i}-${i + 1}.mp4 but found ${f}`); });
 const frames = [0];
-let input = 0;
-const tidy = `scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos:out_color_matrix=bt709:out_range=tv,crop=1920:1080,format=yuv420p,setsar=1`;
-for (let i = 0; i < keys.length - 1; i++) {
-  const clip = `${source}/clips/${i}-${i + 1}.mp4`;
-  if (existsSync(clip)) {
-    frames.push(frames[i] + Number(execFileSync('ffprobe', ['-v', 'error', '-count_packets', '-select_streams', 'v', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', clip], { encoding: 'utf8' })));
-    inputs.push('-i', clip);
-    filters.push(`[${input}:v]${tidy},fps=${FPS},setpts=PTS-STARTPTS[s${i}]`);
-    input += 1;
-  } else {
-    console.log(`No ${clip}, using a cross-fade`);
-    frames.push(frames[i] + STAND_IN * FPS);
-    for (const key of [keys[i], keys[i + 1]]) inputs.push('-framerate', String(FPS), '-i', key);
-    const hold = `${tidy},loop=loop=${STAND_IN * FPS}:size=1,setpts=N/${FPS}/TB`;
-    filters.push(`[${input}:v]${hold}[a${i}];[${input + 1}:v]${hold}[b${i}];[a${i}][b${i}]xfade=transition=fade:duration=${STAND_IN / 2}:offset=${STAND_IN / 4},trim=end_frame=${STAND_IN * FPS},setpts=PTS-STARTPTS[s${i}]`);
-    input += 2;
-  }
-}
-frames[keys.length - 1] -= 1; // the last step sits on the last frame
+for (const f of steps) frames.push(frames.at(-1) + packets(`${clips}/${f}`).length - 1);
 
-const joined = keys.slice(1).map((_, i) => `[s${i}]`).join('');
-// Short gaps between keyframes keep every seek quick, in both directions. H.264 is about twice the size of AV1
-// but seeks more than twice as fast, and it's the seeking that makes the scroll feel smooth.
-execFileSync('ffmpeg', [
-  '-y', '-loglevel', 'error', ...inputs,
-  '-filter_complex', `${filters.join(';')};${joined}concat=n=${keys.length - 1}:v=1,hqdn3d=2:1.5:4:4`,
-  '-c:v', 'libx264', '-preset', 'medium', '-tune', 'fastdecode', '-crf', '26', '-g', '6', '-bf', '0',
-  '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart',
-  'src/assets/film.mp4',
-], { stdio: 'inherit' });
-writeFileSync('src/assets/film.json', `${JSON.stringify({ fps: FPS, frames })}\n`);
-console.log('Steps sit on frames', frames.join(', '));
+const tidy = steps.map((_, i) => `[${i}:v]${i ? 'trim=start_frame=1,' : ''}setpts=N/${FPS}/TB,setsar=1[s${i}]`);
+const film = 'src/assets/film.mp4';
+ffmpeg(
+  ...steps.flatMap((f) => ['-i', `${clips}/${f}`]),
+  '-filter_complex', `${tidy.join(';')};${steps.map((_, i) => `[s${i}]`).join('')}concat=n=${steps.length}:v=1,fps=${FPS},hqdn3d=2:1.5:4:4`,
+  '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-g', String(GROUP), '-keyint_min', String(GROUP), '-sc_threshold', '0', '-bf', '0', ...bt709, film,
+);
+
+// What the player needs to decode it without reading the file's own index: where the frames are and how they are coded.
+const list = packets(film);
+if (list.length !== frames.at(-1) + 1) throw new Error(`Expected ${frames.at(-1) + 1} frames but the film has ${list.length}`);
+list.forEach((p, i) => {
+  if (p.key !== (i % GROUP === 0)) throw new Error(`Frame ${i} is in the wrong kind of group`);
+  if (i && p.pos !== list[i - 1].pos + list[i - 1].size) throw new Error(`There is a gap in the file before frame ${i}`);
+});
+const file = readFileSync(film);
+const box = file.indexOf('avcC');
+const description = file.subarray(box + 4, box - 4 + file.readUInt32BE(box - 4));
+const codec = `avc1.${description.subarray(1, 4).toString('hex')}`;
+writeFileSync('src/assets/film.json', `${JSON.stringify({ frames, group: GROUP, codec, description: description.toString('base64'), start: list[0].pos, sizes: list.map((p) => p.size) })}\n`);
+
+ffmpeg('-i', `${clips}/hero.mp4`, '-vf', 'hqdn3d=2:1.5:4:4', '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', ...bt709, 'src/assets/hero.mp4');
+ffmpeg('-i', `${clips}/hero.mp4`, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '82', 'src/assets/hero.webp');
+const size = (f) => `${(readFileSync(f).length / 1e6).toFixed(1)} MB`;
+console.log(`Film ${size(film)}, steps on frames ${frames.join(', ')}. Hero ${size('src/assets/hero.mp4')}`);
