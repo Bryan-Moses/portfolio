@@ -36,14 +36,18 @@ React and Vite portfolio. README.md has the commands and a map of the files.
 Agreed look: satin frosted glass in the page's pale blue studio, light running through fine lines in
 the glass from the centre hole out to each object, magenta only at the Azure and AI layer.
 
-- **Stack:** six 3-second clips, scrubbed by scroll, each running from one keyframe to the next. The
+- **Stack:** six 4-second clips, scrubbed by scroll, each running from one keyframe to the next. The
   keyframes are in `assets/higgsfield/keyframes/`: the closed stack, then one per step in
   `src/data.js`. `src/lib/progress.js` has the timing; a whole number is a keyframe.
 - **Hero:** one 8-second loop that starts and ends on `hero.jpg`, behind the name and portrait.
-- **Model:** Kling 4.5 at 1080p (`kling_4_5_preview`, `start_image` and `end_image`), 2.5 credits a
-  second. Higgsfield's default model costs over six times as much.
+- **Model:** MAGI-2 at 1080p (`magi_2`, `start_image` and `end_image`), 2.5 credits a second, 4 seconds
+  at least. Higgsfield quotes a price even for models the plan won't run, so check
+  `show_usage_limits` before choosing a different one.
 - The generator drifts to teal and raspberry. The keyframes are corrected to the page's cyan, magenta
   and background gradient, so start clips from these files, not from the originals on Higgsfield.
+- Every keyframe has to face the same way. The model slides the stack well but doesn't turn it, and
+  cross-fades anything that has moved on its layer. Keyframes 2, 4 and 6 still need redoing for this.
+- Raw clips skip and repeat frames. Run them through `assets/higgsfield/even.py` first.
 - Quote the cost and get an OK before generating anything.
 - Keep the portrait as a separate image on top; never send it to a generator.
 - Keep the page complete without the clips (reduced motion, no JavaScript, slow connections). Phones
