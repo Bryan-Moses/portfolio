@@ -33,6 +33,8 @@ React and Vite portfolio. README.md has the commands and a map of the files.
 
 ## Planned: Higgsfield clips in place of the 3D scenes
 
+`assets/higgsfield/README.md` has the status of each clip, the steps and the prompts.
+
 Agreed look: satin frosted glass in the page's pale blue studio, light running through fine lines in
 the glass from the centre hole out to each object, magenta only at the Azure and AI layer.
 
