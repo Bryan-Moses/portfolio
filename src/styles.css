@@ -1,16 +1,20 @@
-/* Palette comes from the portrait: studio backdrop, navy blazer, white shirt.
-   Citron always means "a request moving through the system". */
+/* Palette follows Microsoft's Fluent brand ramp, on a neutral base.
+   Cyan means "a request moving through the system" and only goes on dark
+   backgrounds; on light ones that job is --blue. The --ai pair is for AI only. */
 :root {
-  --ink: #0e1136;
-  --ink-lift: #1b1f52;
-  --mist-top: #a9abc2;
-  --mist: #9b9db5;
-  --mist-bottom: #8d8fa8;
-  --haze: #cfd0e0;
-  --paper: #f0f0f7;
-  --signal: #dcf230;
-  --stop: #ff6b52;
-  --display: 'Big Shoulders Variable', 'Arial Narrow', Impact, sans-serif;
+  --ink: #061724;
+  --ink-lift: #0c3b5e;
+  --mist-top: #ebf3fc;
+  --mist-bottom: #b4d6fa;
+  --haze: #ebf3fc;
+  --paper: #fafcff;
+  --blue: #0f6cbd;
+  --blue-deep: #115ea3;
+  --signal: #50e6ff;
+  --stop: #ff5c39;
+  --ai-from: #c73ecc;
+  --ai-to: #ff5c39;
+  --display: 'Mona Sans Variable', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
   --text: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
   --gutter: clamp(1.25rem, 5vw, 5rem);
   --section: clamp(5rem, 11vw, 10rem);
@@ -33,8 +37,8 @@ a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 
 h2 {
-  font: 800 clamp(2.75rem, 5.6vw, 5rem)/1 var(--display);
-  letter-spacing: -0.01em;
+  font: 650 clamp(2.4rem, 4.6vw, 4.1rem)/1.04 var(--display);
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .wrap { max-width: 82rem; margin-inline: auto; padding-inline: var(--gutter); }
@@ -53,18 +57,18 @@ h2 {
   padding: 0.8rem 1.5rem;
   border: 0;
   border-radius: 14px;
-  background: var(--ink);
+  background: var(--blue);
   color: #fff;
   font: 600 1rem/1.2 var(--text);
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.15s;
 }
-.button:hover { background: #262b70; }
-.button-quiet { background: rgb(255 255 255 / 0.5); color: var(--ink); }
-.button-quiet:hover { background: rgb(255 255 255 / 0.8); }
+.button:hover { background: var(--blue-deep); }
+.button-quiet { background: rgb(255 255 255 / 0.65); color: var(--ink); }
+.button-quiet:hover { background: #fff; }
 .button-small { padding: 0.55rem 1rem; font-size: 0.9375rem; border-radius: 10px; background: var(--signal); color: var(--ink); }
-.button-small:hover { background: #ebff4a; }
+.button-small:hover { background: #8df0ff; }
 
 /* Stage: the 3D scene stays put while the hero and steps scroll over it. */
 .stage { position: relative; background: linear-gradient(var(--mist-top), var(--mist-bottom)); }
@@ -77,8 +81,8 @@ h2 {
   position: absolute;
   top: clamp(1rem, 4svh, 3rem);
   left: calc(var(--gutter) - 0.02em);
-  font: 900 min(19.5vw, 33svh)/0.86 var(--display);
-  letter-spacing: -0.015em;
+  font: 700 min(17vw, 27.5svh)/0.92 var(--display);
+  letter-spacing: -0.055em;
 }
 .hero-name [data-line] { display: block; width: max-content; }
 .is-live .hero-name { color: transparent; }
@@ -106,13 +110,15 @@ h2 {
 .step { min-height: 115vh; min-height: 115svh; display: flex; align-items: center; padding-inline: var(--gutter); }
 .step-text { width: min(29rem, 42vw); }
 .step-text p { margin-top: 1.25rem; font-size: 1.1875rem; line-height: 1.5; font-weight: 500; text-wrap: pretty; }
-.tools { margin-top: 1.75rem; padding-left: 1.1rem; border-left: 4px solid var(--signal); font-weight: 600; line-height: 1.75; }
+.tools { margin-top: 1.75rem; padding-left: 1.1rem; border-left: 4px solid var(--blue); font-weight: 600; line-height: 1.75; }
+/* The last step is the Azure and AI one. */
+.step:last-child .tools { border-image: linear-gradient(var(--ai-from), var(--ai-to)) 1; }
 
 /* Lab */
 .lab { position: relative; background: var(--ink); color: #fff; padding-block: clamp(4.5rem, 8vw, 7rem); }
 .lab :focus-visible { outline-color: var(--signal); }
 .lab-intro { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.5rem 4rem; align-items: end; }
-.lab-intro p { font-size: 1.1875rem; color: #d3d5ee; max-width: 34rem; }
+.lab-intro p { font-size: 1.1875rem; color: #cfe4fa; max-width: 34rem; }
 .lab-board {
   display: grid;
   grid-template-columns: minmax(0, 30rem) minmax(4rem, 1fr) minmax(0, 25.5rem);
@@ -132,22 +138,22 @@ h2 {
   padding: 0.55rem 0.9rem;
   border-radius: 10px;
   background: var(--ink-lift);
-  color: #d3d5ee;
+  color: #cfe4fa;
   font-size: 0.9688rem;
   line-height: 1.3;
   transition: background-color 0.15s, color 0.15s;
 }
-.options label:hover input:enabled + span { background: #2b3072; color: #fff; }
+.options label:hover input:enabled + span { background: #0f548c; color: #fff; }
 .options input:checked + span, .options label:hover input:checked + span { background: #fff; color: var(--ink); font-weight: 600; }
 .is-ask .options input:checked + span { background: var(--signal); }
 .is-block .options input:checked + span { background: var(--stop); }
 .options input:focus-visible + span { outline: 3px solid var(--signal); outline-offset: 2px; }
 
 .wires { width: 100%; height: 100%; min-height: 0; overflow: visible; }
-.wire path { fill: none; stroke: #4a4f91; stroke-width: 2; transition: stroke 0.25s; }
+.wire path { fill: none; stroke: var(--blue); stroke-width: 2; transition: stroke 0.25s; }
 .wire.is-ask path { stroke: var(--signal); stroke-width: 3; }
 .wire.is-block path { stroke: var(--stop); stroke-width: 4; }
-.wire.is-unused path { stroke: #2b2f66; stroke-dasharray: 3 7; }
+.wire.is-unused path { stroke: var(--ink-lift); stroke-dasharray: 3 7; }
 .wire .pulse { stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 6 200; stroke-dashoffset: 6; animation: pulse 0.7s cubic-bezier(0.4, 0, 0.3, 1) forwards; }
 .wire.is-block .pulse { stroke: var(--stop); }
 .wire.is-ask .pulse { stroke: var(--signal); }
@@ -166,7 +172,7 @@ h2 {
 }
 .verdict.is-blocked { background: var(--stop); }
 .verdict.is-granted { background: #fff; }
-.verdict-title { font: 800 clamp(2.5rem, 3.6vw, 3.25rem)/0.95 var(--display); }
+.verdict-title { font: 650 clamp(2rem, 2.9vw, 2.6rem)/1.05 var(--display); letter-spacing: -0.035em; }
 .verdict-note { margin-top: 1rem; }
 .reasons { display: grid; gap: 1rem; margin-top: 1.25rem; }
 .reasons strong { display: block; font-size: 1.125rem; line-height: 1.3; }
@@ -177,12 +183,12 @@ h2 {
 
 .graph { margin-top: 3rem; }
 .graph summary { cursor: pointer; font-weight: 600; width: fit-content; max-width: 100%; }
-.graph-body { position: relative; margin-top: 1rem; border-radius: 20px; background: #080a24; padding: 1.5rem; }
+.graph-body { position: relative; margin-top: 1rem; border-radius: 20px; background: #020b13; padding: 1.5rem; }
 .graph-body .button { position: absolute; top: 1.25rem; right: 1.25rem; }
-.graph pre { overflow-x: auto; padding-top: 0.25rem; font: 0.9rem/1.6 'Cascadia Code', Consolas, ui-monospace, monospace; color: #dfe1fa; }
-.graph-body p { margin-top: 1.25rem; color: #d3d5ee; max-width: 46rem; }
+.graph pre { overflow-x: auto; padding-top: 0.25rem; font: 0.9rem/1.6 'Cascadia Code', Consolas, ui-monospace, monospace; color: #ebf3fc; }
+.graph-body p { margin-top: 1.25rem; color: #cfe4fa; max-width: 46rem; }
 .graph-body p code { font-size: 0.9em; color: #fff; overflow-wrap: anywhere; }
-.lab-note { margin-top: 1.5rem; font-size: 0.9375rem; color: #a9acd6; }
+.lab-note { margin-top: 1.5rem; font-size: 0.9375rem; color: #96c6fa; }
 
 /* Experience */
 .experience { background: var(--paper); padding-block: var(--section); }
@@ -194,12 +200,12 @@ h2 {
   left: calc(var(--x) * 100%);
   width: calc(var(--w) * 100%);
   height: calc(var(--h) * 23rem);
-  background: linear-gradient(#bfc1da, #dcddeb);
+  background: linear-gradient(#b4d6fa, #ebf3fc);
   border-radius: 14px 14px 0 0;
   transition: background-color 0.15s;
 }
-.stairs li:nth-child(4), .stairs li:nth-child(5) { background: linear-gradient(#7f8be0, #c5cbf3); }
-.stairs li.is-current { background: linear-gradient(var(--signal), #f0f8b4); }
+.stairs li:nth-child(4), .stairs li:nth-child(5) { background: linear-gradient(#479ef5, #cfe4fa); }
+.stairs li.is-current { background: linear-gradient(var(--blue), #62abf5); }
 .stairs a { position: absolute; inset: 0; text-decoration: none; border-radius: inherit; }
 .stairs a span { position: absolute; right: 0.25rem; white-space: nowrap; line-height: 1.2; }
 .stair-title { bottom: calc(100% + 1.65rem); font-weight: 600; }
@@ -208,14 +214,14 @@ h2 {
 
 .roles { border-top: 3px solid var(--ink); }
 .role { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1rem 3rem; padding-top: 3rem; scroll-margin-top: 1rem; }
-.role h3, .work h3 { font: 750 clamp(1.9rem, 2.8vw, 2.5rem)/1 var(--display); text-wrap: balance; }
+.role h3, .work h3 { font: 650 clamp(1.45rem, 2vw, 1.8rem)/1.15 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
 .role-head p { margin-top: 0.35rem; }
 .role-head h3 + p { margin-top: 0.65rem; font-weight: 600; }
 .role-body { max-width: 42rem; }
 .role-body > p { font-size: 1.1875rem; font-weight: 500; line-height: 1.45; }
 .role-body ul { display: grid; gap: 0.6rem; margin-top: 1.1rem; }
 .role-body li { padding-left: 1.4rem; position: relative; }
-.role-body li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #7f8be0; }
+.role-body li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--blue); }
 
 /* Work */
 .section-note { margin-top: 1.25rem; font-size: 1.1875rem; }
@@ -230,14 +236,16 @@ h2 {
 .cert-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; margin-top: clamp(2.5rem, 5vw, 4rem); }
 .cert-list li { display: flex; flex-direction: column; align-items: flex-start; }
 .cert-badge { width: min(100%, 13rem); height: auto; margin-left: -0.5rem; }
-.cert-code { margin-top: 1.25rem; font: 900 clamp(4rem, 8.2vw, 7.4rem)/0.9 var(--display); letter-spacing: -0.02em; color: var(--mist-top); white-space: nowrap; }
+.cert-code { margin-top: 1.25rem; font: 650 clamp(3rem, 5.6vw, 5rem)/1 var(--display); letter-spacing: -0.05em; color: var(--mist-top); white-space: nowrap; }
 .cert-name { margin-top: 0.75rem; font-size: 1.1875rem; font-weight: 600; line-height: 1.35; }
 .cert-list a { margin-top: 0.4rem; }
 .degree { margin-top: 3.5rem; font-size: 1.1875rem; }
 
 /* Contact */
-.contact { background: var(--signal); padding-block: var(--section) calc(var(--section) + 3rem); }
-.contact h2 { font-size: clamp(4rem, 15vw, 14rem); font-weight: 900; line-height: 0.84; }
+/* A lit horizon under the closing line. */
+.contact { background: radial-gradient(130% 62% at 50% 122%, #cfe4fa 0, var(--signal) 22%, var(--blue) 48%, transparent 78%), var(--ink); color: #fff; padding-block: var(--section) calc(var(--section) + 3rem); }
+.contact :focus-visible { outline-color: var(--signal); }
+.contact h2 { font-size: clamp(3.5rem, 10.5vw, 10rem); font-weight: 700; line-height: 0.95; letter-spacing: -0.055em; }
 .contact p { margin-top: 2rem; font-size: 1.25rem; max-width: 34rem; line-height: 1.45; }
 .contact .contact-links { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; max-width: none; font-weight: 600; }
 
@@ -254,10 +262,10 @@ h2 {
   background: rgb(255 255 255 / 0.82);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
-  box-shadow: 0 0 0 1px rgb(14 17 54 / 0.12), 0 12px 32px rgb(14 17 54 / 0.22);
+  box-shadow: 0 0 0 1px rgb(6 23 36 / 0.12), 0 12px 32px rgb(6 23 36 / 0.22);
 }
 .dock a { position: relative; padding: 0.6rem 1.05rem 0.7rem; border-radius: 13px; font-size: 0.9375rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
-.dock a:hover { background: rgb(14 17 54 / 0.08); }
+.dock a:hover { background: rgb(6 23 36 / 0.08); }
 .dock a::after {
   content: ''; position: absolute; left: 50%; bottom: 0.25rem; width: 0.35rem; height: 3px; border-radius: 3px;
   background: var(--ink); opacity: 0; transform: translateX(-50%); transition: width 0.25s, opacity 0.25s;
@@ -272,7 +280,7 @@ h2 {
 
 @media (max-width: 860px) {
   .hero { height: auto; min-height: 0; padding-top: 1.25rem; }
-  .hero-name { position: static; padding-left: var(--gutter); font-size: min(35vw, 27svh); }
+  .hero-name { position: static; padding-left: var(--gutter); font-size: min(29vw, 24svh); }
   .hero-portrait, .is-live .hero-portrait {
     position: relative; right: auto; display: block; height: auto; width: min(88%, 30rem);
     margin: -5vw 0 0 auto; transform: none; opacity: 1; -webkit-mask: none; mask: none;
@@ -283,11 +291,11 @@ h2 {
   .dock { transition: transform 0.25s; }
   .dock.is-resting:not(:focus-within) { transform: translate(-50%, 6rem); }
   .hero .button { background: var(--signal); color: var(--ink); }
-  .hero .button-quiet { background: #2b3072; color: #fff; }
+  .hero .button-quiet { background: #0f548c; color: #fff; }
 
   .step { align-items: flex-end; min-height: 130svh; padding-bottom: 6rem; }
-  .step-text { width: 100%; padding: 1.5rem; border-radius: 28px; background: rgb(240 240 247 / 0.86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-  .step-text h2 { font-size: 2.5rem; }
+  .step-text { width: 100%; padding: 1.5rem; border-radius: 28px; background: rgb(250 252 255 / 0.86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .step-text h2 { font-size: 2.1rem; }
   .step-text p { margin-top: 0.75rem; font-size: 1.0625rem; }
   .tools { margin-top: 1rem; font-size: 0.9688rem; line-height: 1.6; }
   .estate { padding-bottom: 4rem; }
@@ -301,7 +309,7 @@ h2 {
   .stairs { display: none; }
   .roles { margin-top: 2.5rem; }
   .cert-list { grid-template-columns: minmax(0, 1fr); }
-  .cert-code { font-size: 6rem; }
+  .cert-code { font-size: 4rem; }
 }
 @media (max-width: 440px) {
   .dock a { padding-inline: 0.7rem; font-size: 0.875rem; }

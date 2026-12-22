@@ -1,4 +1,4 @@
-import '@fontsource-variable/big-shoulders/opsz.css';
+import '@fontsource-variable/mona-sans/wght.css';
 import '@fontsource-variable/instrument-sans/wght.css';
 import './styles.css';
 import { createRoot, hydrateRoot } from 'react-dom/client';

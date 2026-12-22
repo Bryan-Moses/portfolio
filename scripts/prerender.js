@@ -10,7 +10,7 @@ const find = (pattern) => {
   return `./assets/${file}`;
 };
 
-const fonts = [/^big-shoulders-latin-opsz.*\.woff2$/, /^instrument-sans-latin-wght.*\.woff2$/]
+const fonts = [/^mona-sans-latin-wght.*\.woff2$/, /^instrument-sans-latin-wght.*\.woff2$/]
   .map((p) => `<link rel="preload" href="${find(p)}" as="font" type="font/woff2" crossorigin />`)
   .join('\n    ');
 
