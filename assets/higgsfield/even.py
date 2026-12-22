@@ -1,6 +1,7 @@
 # python3 even.py <in.mp4> <out dir>   (needs opencv-python-headless and numpy)
 # Drops repeated frames and fills in the skipped ones, halfway along the optical flow between their
 # neighbours, so the movement is even from frame to frame. Play the result at 30 frames a second.
+import sys, os, shutil, numpy as np, cv2
 src,out=sys.argv[1:3]; shutil.rmtree(out,ignore_errors=True); os.makedirs(out)
 c=cv2.VideoCapture(src); F=[]
 while True:
