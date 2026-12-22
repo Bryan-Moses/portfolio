@@ -3,7 +3,8 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { WHITE, clamp, createView, glassGeometry, glassMaterial, lerp, smooth } from './glass';
-import { LANDED, progressAt, textAt } from './progress';
+import { settle, sideAt } from './progress';
+import { followSteps } from './steps';
 
 // The request is blue until it reaches the Azure and AI step, where it turns magenta.
 const SIGNAL = new Color('#0f5fc4');
@@ -79,34 +80,19 @@ function skyline(add) {
 
 /** The stack: glass layers that come apart, one per step, crossing the page to stay opposite the text. */
 export function createStack({ canvas, root, steps, reducedMotion }) {
-  let top = 0;
-  let bottom = 0;
-  let holds = [];
+  const follow = followSteps(root, steps, reducedMotion);
   let p = null;
 
   const view = createView({
     canvas,
     reducedMotion,
-    isVisible: ({ height }) => window.scrollY < bottom && window.scrollY + height > top,
-    measure() {
-      const box = root.getBoundingClientRect();
-      top = box.top + window.scrollY;
-      bottom = top + box.height;
-      // The text is sticky inside its step: it stands still from when it reaches its resting
-      // place until the end of the step catches up with it.
-      holds = steps.map((step) => {
-        const text = step.firstElementChild;
-        const css = getComputedStyle(step);
-        const start = step.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(text).top);
-        const from = start + parseFloat(css.paddingTop);
-        return [from, Math.max(from, start + step.offsetHeight - parseFloat(css.paddingBottom) - text.offsetHeight)];
-      });
-    },
+    isVisible: follow.isVisible,
+    measure: follow.measure,
     pose(size) {
-      const target = progressAt(window.scrollY, top - size.height, holds);
+      const target = follow.progress();
       p = p === null ? target : p + (target - p) * size.ease;
       place(p, size);
-      if (!reducedMotion) steps.forEach((step, i) => step.firstElementChild.style.setProperty('--show', textAt(window.scrollY, i, holds).toFixed(3)));
+      follow.showText();
       return Math.abs(target - p) > 0.0005;
     },
   });
@@ -145,7 +131,8 @@ export function createStack({ canvas, root, steps, reducedMotion }) {
   function place(at, { width, height, viewW, viewH, x, y }) {
     const narrow = width / height < 0.9;
     // It rides in closed and comes apart once it has the screen, so the sheet's edge never cuts a layer.
-    const open = smooth(clamp((at - LANDED) / (1 - LANDED)));
+    const settled = settle(at, STEPS);
+    const open = Math.min(1, settled);
     const whole = smooth(clamp(1 - Math.abs(at - 5))); // step 5 shows everything
 
     const gap = lerp(0.95, 1.95, open) * lerp(1, 0.62, whole); // closed is just enough for what stands on each layer
@@ -159,7 +146,7 @@ export function createStack({ canvas, root, steps, reducedMotion }) {
     });
 
     const i = Math.min(Math.floor(at), STEPS - 1);
-    const t = i ? smooth(at - i) : open;
+    const t = settled - i;
     const between = (of) => lerp(of(i), of(i + 1), t);
 
     // Which height the camera looks at, following the active layer.
@@ -185,7 +172,7 @@ export function createStack({ canvas, root, steps, reducedMotion }) {
 
     // Odd steps have their text on the left, so the stack goes right, and the other way round.
     // It makes a quarter turn on the way across, which leaves the square slabs at the same angle.
-    const side = between((step) => (step === 0 || step % 2 ? 1 : -1));
+    const side = sideAt(settled);
     const crossing = narrow ? 0 : 1 - Math.abs(side); // steps back to pass between the texts
     const scale = (narrow ? Math.min(viewW * 0.17, viewH * 0.09) : Math.min(viewH * 0.15, viewW * 0.088)) 
       * lerp(1, 0.8, crossing) * Math.min(between((step) => ZOOM[step]), narrow ? 1 : Infinity);
@@ -202,6 +189,6 @@ export function createStack({ canvas, root, steps, reducedMotion }) {
   view.start([root]);
   return function dispose() {
     view.dispose();
-    for (const step of steps) step.firstElementChild.style.removeProperty('--show');
+    follow.dispose();
   };
 }

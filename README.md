@@ -30,8 +30,10 @@ GitHub Pages serves at bryanmoses.dev.
 | `src/data.js` | All site content |
 | `src/lib/bloom.js` | The hero's floating glass tiles, drawn with three.js |
 | `src/lib/symbols.js` | The symbols on those tiles |
-| `src/lib/stack.js` | The glass stack, drawn with three.js and driven by scroll |
+| `src/lib/film.js` | The glass stack as a film, played by scrolling. For wide windows |
+| `src/lib/stack.js` | The glass stack drawn with three.js, for everything else |
 | `src/lib/progress.js` | Which step the stack is on for a given scroll position, with tests |
+| `scripts/film.js` | Builds the film from the clips in `assets/higgsfield`. Run it with `npm run film` |
 | `src/lib/glass.js` | The renderer, lighting and glass both scenes use |
 | `src/lib/policy.js` | The Conditional Access model behind the lab, with tests |
 | `src/components/` | Page sections |

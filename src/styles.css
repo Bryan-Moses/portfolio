@@ -73,8 +73,8 @@ h2 {
 /* Stage: the hero stays put while the stack slides over it like a sheet. */
 .stage { position: relative; }
 .hero, .estate { background: linear-gradient(var(--mist-top), var(--mist-bottom)); }
-.hero-canvas, .estate-canvas canvas { display: block; width: 100%; opacity: 0; transition: opacity 0.5s; }
-.is-live .hero-canvas, .is-live .estate-canvas canvas { opacity: 1; }
+.hero-canvas, .estate-canvas > * { display: block; width: 100%; opacity: 0; transition: opacity 0.5s; }
+.is-live .hero-canvas, .is-live .estate-canvas > * { opacity: 1; }
 
 .hero { --portrait: min(70svh, 46vw); position: sticky; top: min(0px, 100svh - 36rem); height: 100vh; height: 100svh; min-height: 36rem; overflow: hidden; }
 .hero-canvas { position: absolute; inset: 0; height: 100%; }
@@ -119,17 +119,17 @@ h2 {
   box-shadow: 0 -4px 24px rgb(6 23 36 / 0.12);
 }
 .estate-canvas { position: absolute; inset: 0; }
-.estate-canvas canvas { position: sticky; top: 0; height: 100vh; height: 100lvh; }
+.estate-canvas > * { position: sticky; top: 0; height: 100vh; height: 100lvh; object-fit: cover; }
 .step { position: relative; display: flex; align-items: flex-start; min-height: 115vh; min-height: 115svh; padding: 0 var(--gutter) 5rem; }
 .step:nth-of-type(even) { justify-content: flex-end; }
 .step:first-of-type { min-height: 145vh; min-height: 145svh; } /* the stack also opens during this one */
 .step-text {
-  --away: -3vw;
+  --away: -5vw;
   position: sticky; top: var(--rest); width: min(29rem, 38vw);
   opacity: var(--show, 1);
   transform: translateX(calc((1 - var(--show, 1)) * var(--away)));
 }
-.step:nth-of-type(even) .step-text { --away: 3vw; }
+.step:nth-of-type(even) .step-text { --away: 5vw; }
 .step-text p { margin-top: 1.25rem; font-size: 1.1875rem; line-height: 1.5; font-weight: 500; text-wrap: pretty; }
 .tools { margin-top: 1.75rem; padding-left: 1.1rem; border-left: 4px solid var(--blue); font-weight: 600; line-height: 1.75; }
 /* The last step is the Azure and AI one. */

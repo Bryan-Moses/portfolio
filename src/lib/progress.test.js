@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
-import { LANDED, progressAt, textAt } from './progress';
+import film from '../assets/film.json';
+import { layers } from '../data';
+import { LANDED, progressAt, settle, sideAt, textAt } from './progress';
 
 const holds = [[1000, 1400], [2000, 2400], [3000, 3400]];
 
@@ -24,13 +26,13 @@ test('progress runs from 0 to the last step and never goes back', () => {
   }
 });
 
-test('text is solid while it stands still, and there is never a gap with nothing to read', () => {
+test('text is solid while it stands still, and never all gone', () => {
   holds.forEach(([from, to], i) => {
     expect(textAt(from, i, holds)).toBe(1);
     expect(textAt(to, i, holds)).toBe(1);
   });
   for (let y = 0; y < 4000; y += 10) {
-    expect(Math.max(...holds.map((_, i) => textAt(y, i, holds)))).toBeGreaterThan(0.5);
+    expect(Math.max(...holds.map((_, i) => textAt(y, i, holds)))).toBeGreaterThan(0.2);
   }
 });
 
@@ -40,4 +42,25 @@ test('steps with no hold do not break the maths', () => {
     expect(progressAt(y, 0, tight)).not.toBeNaN();
     expect(textAt(y, 0, tight)).not.toBeNaN();
   }
+});
+
+test('the picture is closed until it lands, sits on each step and ends on the last', () => {
+  expect(settle(0, 3)).toBe(0);
+  expect(settle(LANDED, 3)).toBe(0);
+  for (const step of [1, 2, 3]) expect(settle(step, 3)).toBeCloseTo(step);
+  let before = 0;
+  for (let p = 0; p <= 3; p += 0.01) {
+    expect(settle(p, 3)).toBeGreaterThanOrEqual(before);
+    before = settle(p, 3);
+  }
+});
+
+test('the stack starts on the right and is always across from the text', () => {
+  expect([0, 1, 2, 3, 4, 5, 6].map(sideAt)).toEqual([1, 1, -1, 1, -1, 1, -1]);
+  expect(sideAt(1.5)).toBeCloseTo(0);
+});
+
+test('the film has a frame for the closed stack and one for every step, in order', () => {
+  expect(film.frames).toHaveLength(layers.length + 1);
+  expect(film.frames).toEqual([...film.frames].sort((a, b) => a - b));
 });

@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "predeploy": "npm test && npm run build",
+    "film": "node scripts/film.js",
     "deploy": "gh-pages -d dist"
   },
   "dependencies": {

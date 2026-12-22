@@ -49,9 +49,12 @@ the glass from the centre hole out to each object, magenta only at the Azure and
   cross-fades anything that has moved on its layer.
 - Raw clips skip and repeat frames. Run them through `assets/higgsfield/even.py` first. Finished ones
   are in `assets/higgsfield/clips/`, named after the keyframes they join, at 30 frames a second.
-- For the page, AV1 at 1080p with a keyframe every 8 frames is about 1 MB a clip, and H.264 at 1600
-  pixels wide with one every 5 about twice that. Scrubbing either by scroll hasn't been tried yet.
+- After adding a clip, `npm run film` (needs ffmpeg) joins them into `src/assets/film.mp4`, about 1.6 MB
+  a clip. Missing clips become cross-fades. The film in the repo is a low-quality stand-in until all
+  six are there. It is H.264 because that seeks more than twice as fast as AV1.
+- `src/lib/film.js` plays it by scroll in windows of at least 1100px and 3:2. Smaller ones, and any
+  where the film won't load, get the 3D stack.
 - Quote the cost and get an OK before generating anything.
 - Keep the portrait as a separate image on top; never send it to a generator.
-- Keep the page complete without the clips (reduced motion, no JavaScript, slow connections). Phones
-  keep the 3D stack until there is a vertical set.
+- Keep the page complete without the clips (no JavaScript, slow connections). With reduced motion the
+  film cuts from step to step. Phones keep the 3D stack until there is a vertical set.
