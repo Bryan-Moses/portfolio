@@ -6,8 +6,10 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const INK = '#0e1136';
-const SIGNAL = '#dcf230';
+const INK = '#061724';
+// The request is blue until it reaches the Azure and AI step, where it turns magenta.
+const SIGNAL = new Color('#0f5fc4');
+const SIGNAL_AI = new Color('#c73ecc');
 const SLAB = 3.3;
 const HOLE = 0.5;
 const THICK = 0.3;
@@ -15,11 +17,11 @@ const THICK = 0.3;
 // Each slab answers to one step in the page. Step 5 (automation) has no slab:
 // it's the thread through the middle. Step 0 is the hero.
 const SLABS = [
-  { step: 1, tint: '#1fc3ff', build: devices },
-  { step: 2, tint: '#3d6bff', build: people },
-  { step: 3, tint: '#9566ff', build: tiles },
-  { step: 4, tint: '#12dcb4', build: radar },
-  { step: 6, tint: '#cfeaff', build: skyline },
+  { step: 1, tint: '#50e6ff', build: devices },
+  { step: 2, tint: '#479ef5', build: people },
+  { step: 3, tint: '#7db4ff', build: tiles },
+  { step: 4, tint: '#25c3ee', build: radar },
+  { step: 6, tint: '#c4e0ff', build: skyline },
 ];
 const STEPS = 6;
 
@@ -108,7 +110,7 @@ function skyline(add) {
 
 function studio(renderer) {
   const room = new Scene();
-  const dome = new Mesh(new SphereGeometry(12, 32, 16), new MeshBasicMaterial({ color: '#8e91b4', side: BackSide }));
+  const dome = new Mesh(new SphereGeometry(12, 32, 16), new MeshBasicMaterial({ color: '#b4d6fa', side: BackSide }));
   room.add(dome);
   const light = (color, power, size, pos) => {
     const m = new Mesh(new BoxGeometry(...size), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power) }));
@@ -118,9 +120,9 @@ function studio(renderer) {
   };
   light('#ffffff', 9, [6, 2, 0.1], [0, 8, 2]);
   light('#ffffff', 6, [1.2, 7, 0.1], [-8, 2, 3]);
-  light('#c9d4ff', 5, [1.6, 6, 0.1], [8, 1, -2]);
-  light('#ffd9c7', 3, [5, 1, 0.1], [3, -5, 6]);
-  light('#1a1f5c', 1, [9, 4, 0.1], [0, -2, -9]);
+  light('#cfe4fa', 5, [1.6, 6, 0.1], [8, 1, -2]);
+  light('#ffffff', 3, [5, 1, 0.1], [3, -5, 6]);
+  light('#0c3b5e', 1, [9, 4, 0.1], [0, -2, -9]);
   const pmrem = new PMREMGenerator(renderer);
   const { texture } = pmrem.fromScene(room, 0.03);
   pmrem.dispose();
@@ -142,7 +144,7 @@ export function createScene({ canvas, stage, nameEl, steps, reducedMotion }) {
   const camera = new PerspectiveCamera(28, 1, 0.1, 60);
   camera.position.set(0, 0, 14);
   scene.add(camera);
-  scene.add(new AmbientLight('#dfe2ff', 0.35));
+  scene.add(new AmbientLight('#ebf3fc', 0.35));
   const key = new DirectionalLight('#ffffff', 1.5);
   key.position.set(-4, 7, 6);
   scene.add(key);
@@ -160,8 +162,8 @@ export function createScene({ canvas, stage, nameEl, steps, reducedMotion }) {
         uName: { value: nameTexture },
         uShift: { value: 0 },
         uInk: { value: new Color(INK) },
-        uTop: { value: new Color('#a9abc2') },
-        uBottom: { value: new Color('#8d8fa8') },
+        uTop: { value: new Color('#ebf3fc') },
+        uBottom: { value: new Color('#b4d6fa') },
       },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `
@@ -319,6 +321,10 @@ export function createScene({ canvas, stage, nameEl, steps, reducedMotion }) {
     ball.position.y = lerp(ballAt(i), ballAt(i + 1), smooth(p - i));
     // Transparent objects skip the refraction pass, so the resting ball has no double.
     ball.material.transparent = open < 0.35;
+    for (const m of [ball.material, signalMaterial]) {
+      m.color.lerpColors(SIGNAL, SIGNAL_AI, smooth(clamp(p - 5)));
+      m.emissive.copy(m.color);
+    }
     const length = Math.max(0.001, (ball.position.y - bottom) * smooth(clamp(p - 0.6)));
     thread.visible = length > 0.05;
     thread.scale.y = length;

@@ -13,7 +13,7 @@ export default function Stage() {
     let cancelled = false;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // The name is painted into the scene, so its font has to be loaded first.
-    const font = document.fonts.load('900 100px "Big Shoulders Variable"').catch(() => {});
+    const font = document.fonts.load('700 100px "Mona Sans Variable"').catch(() => {});
     Promise.all([import('../lib/scene'), font])
       .then(([{ createScene }]) => {
         if (cancelled) return;
