@@ -24,7 +24,8 @@ React and Vite portfolio. README.md has the commands and a map of the files.
 - Headlines are Mona Sans, body is Instrument Sans. The hero name is painted into the 3D scene, so a
   font change also touches `src/components/Stage.jsx` and `scripts/prerender.js`.
 - Don't self-host Segoe or use Microsoft product icons as decoration; their licences don't allow it.
-  The certification badges are fine.
+  The certification badges are fine. The hero bloom uses symbols drawn for this site
+  (`src/lib/symbols.js`); the Microsoft icons in `assets/` stay out of `public/` and the page.
 - If the palette changes, regenerate `favicon.*`, `logo*.png` and `og.jpg` in `public/`.
 
 ## Planned: replace the 3D scroll scene

@@ -2,9 +2,11 @@ import {
   AmbientLight, BoxGeometry, CanvasTexture, CapsuleGeometry, Color, CylinderGeometry, DirectionalLight,
   ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
   NoToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Path, Scene, ShaderMaterial, Shape,
-  SphereGeometry, TorusGeometry, WebGLRenderer, LinearFilter, BackSide,
+  SphereGeometry, TorusGeometry, WebGLRenderer, LinearFilter, BackSide, Euler, Quaternion, Vector3,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { bloom } from './symbols';
 
 const INK = '#061724';
 // The request is blue until it reaches the Azure and AI step, where it turns magenta.
@@ -30,9 +32,9 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
 const easeOut = (t) => 1 - (1 - t) ** 4;
 
-function slabGeometry() {
-  const h = SLAB / 2;
-  const r = 0.62;
+// A rounded square of glass, facing the camera.
+function glassGeometry(size, r, thick, bevel, hole) {
+  const h = size / 2;
   const s = new Shape();
   s.moveTo(-h + r, -h);
   s.lineTo(h - r, -h);
@@ -43,16 +45,29 @@ function slabGeometry() {
   s.absarc(-h + r, h - r, r, Math.PI / 2, Math.PI);
   s.lineTo(-h, -h + r);
   s.absarc(-h + r, -h + r, r, Math.PI, Math.PI * 1.5);
-  const hole = new Path();
-  hole.absarc(0, 0, HOLE, 0, Math.PI * 2, true);
-  s.holes.push(hole);
-  const bevel = 0.07;
+  if (hole) {
+    const path = new Path();
+    path.absarc(0, 0, hole, 0, Math.PI * 2, true);
+    s.holes.push(path);
+  }
   const g = new ExtrudeGeometry(s, {
-    depth: THICK - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel,
+    depth: thick - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel,
     bevelSegments: 5, curveSegments: 28,
   });
-  g.translate(0, 0, -(THICK - bevel * 2) / 2);
-  g.rotateX(-Math.PI / 2);
+  g.translate(0, 0, -(thick - bevel * 2) / 2);
+  return g;
+}
+
+// One of the symbols from symbols.js, as a solid just under one unit tall.
+function symbolGeometry(d) {
+  const { paths } = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="${d}"/></svg>`);
+  const g = new ExtrudeGeometry(paths.flatMap((path) => path.toShapes()), {
+    depth: 1.6, bevelEnabled: true, bevelSize: 0.25, bevelThickness: 0.35, bevelSegments: 3, curveSegments: 16,
+  });
+  g.translate(-12, -12, 0);
+  // SVG's y axis points down. A half turn, unlike a mirror, keeps the faces the right way out.
+  g.rotateX(Math.PI);
+  g.scale(1 / 24, 1 / 24, 1 / 24);
   return g;
 }
 
@@ -130,10 +145,11 @@ function studio(renderer) {
 }
 
 /**
- * Draws the glass stack. The hero name is painted onto the scene's backdrop so
+ * Draws the glass: a bloom of tiles behind the portrait in the hero, which folds
+ * into the stack as the page scrolls. The hero name is painted onto the scene's backdrop so
  * the glass can refract it; the real <h1> stays in the page underneath.
  */
-export function createScene({ canvas, stage, nameEl, steps, reducedMotion }) {
+export function createScene({ canvas, stage, nameEl, portraitEl, steps, reducedMotion }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = NoToneMapping;
   renderer.transmissionResolutionScale = 0.8;
@@ -188,7 +204,8 @@ export function createScene({ canvas, stage, nameEl, steps, reducedMotion }) {
   const stack = new Group();
   scene.add(stack);
 
-  const glass = slabGeometry();
+  const glass = glassGeometry(SLAB, 0.62, THICK, 0.07, HOLE);
+  glass.rotateX(-Math.PI / 2);
   const white = new Color('#ffffff');
   const layers = SLABS.map(({ step, tint, build }) => {
     const group = new Group();
@@ -221,8 +238,32 @@ export function createScene({ canvas, stage, nameEl, steps, reducedMotion }) {
   const thread = new Mesh(new CylinderGeometry(0.055, 0.055, 1, 20), signalMaterial);
   stack.add(ball, thread);
 
+  const tileGlass = glassGeometry(1, 0.27, 0.2, 0.05);
+  const petals = bloom.map(({ step, reach, size, angle, tint, d }, i) => {
+    const group = new Group();
+    const color = new Color(tint);
+    group.add(new Mesh(tileGlass, new MeshPhysicalMaterial({
+      color: color.clone().lerp(white, 0.3),
+      transmission: 1, roughness: 0.05, thickness: 0.5, ior: 1.3, dispersion: 4,
+      attenuationColor: color, attenuationDistance: 0.9,
+      clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.1,
+      emissive: color, emissiveIntensity: 0.14,
+    })));
+    const dark = tint === '#50e6ff'; // white doesn't show up on cyan
+    const symbol = new Mesh(symbolGeometry(d), new MeshStandardMaterial({
+      color: dark ? INK : '#ffffff', roughness: dark ? 0.7 : 0.45, envMapIntensity: dark ? 0.12 : 0.6,
+    }));
+    symbol.scale.setScalar(0.6);
+    symbol.position.z = 0.12;
+    group.add(symbol);
+    scene.add(group);
+    return { step, reach, size, group, angle: (angle * Math.PI) / 180, delay: ((i * 5) % bloom.length) / bloom.length };
+  });
+
   let width = 0;
   let height = 0;
+  // Where the portrait's face is on the page, and the space around it, in CSS pixels.
+  const face = { x: 0, y: 0, tall: 0, above: 0 };
   let centers = [];
   let stageTop = 0;
   let stageBottom = 0;
@@ -266,6 +307,13 @@ export function createScene({ canvas, stage, nameEl, steps, reducedMotion }) {
       const b = el.getBoundingClientRect();
       return b.top + window.scrollY + b.height / 2;
     });
+    // Offsets ignore the transform that slides the portrait away on scroll.
+    face.tall = portraitEl.offsetHeight;
+    face.x = portraitEl.offsetLeft + portraitEl.offsetWidth * 0.49;
+    face.y = portraitEl.offsetTop + face.tall * 0.36;
+    const nameBox = nameEl.getBoundingClientRect();
+    const nameBottom = nameBox.bottom + window.scrollY - stageTop;
+    face.above = face.y - (nameBottom < face.y ? nameBottom : 0);
     paintName();
     invalidate();
   }
@@ -287,18 +335,58 @@ export function createScene({ canvas, stage, nameEl, steps, reducedMotion }) {
   let intro = reducedMotion ? 1 : 0;
   let introStart = 0;
 
+  const from = new Vector3();
+  const to = new Vector3();
+  const flat = new Quaternion();
+  const facing = new Quaternion();
+  const turn = new Euler();
+
+  // Each tile opens out from behind the head, then folds into its layer of the stack.
+  function poseBloom(p, unit) {
+    const narrow = width / height < 0.9;
+    const fold = smooth(clamp(p / 0.62));
+    const size = narrow ? Math.min(width * 0.15, face.above * 0.27) : Math.min(face.tall * 0.185, width * 0.085);
+    const reachX = Math.min(face.tall * 0.98, width / 2) - size * (narrow ? 0.7 : 0.6);
+    const reachY = face.above - size * (narrow ? 0.72 : 0.62);
+    const scrolled = narrow ? Math.max(0, window.scrollY - stageTop) : 0;
+    stack.updateMatrixWorld();
+    for (const t of petals) {
+      t.group.visible = fold < 0.999;
+      if (!t.group.visible) continue;
+      const grow = easeOut(clamp(intro * 1.5 - t.delay * 0.5));
+      const reach = t.reach * grow;
+      const z = lerp(-0.9, 1, (t.reach - 0.58) / 0.42) * grow; // the outer tiles are nearer
+      const near = (camera.position.z - z) / camera.position.z;
+      const px = face.x + Math.cos(t.angle) * reachX * reach - width / 2;
+      const py = height / 2 - (face.y - scrolled) + Math.sin(t.angle) * reachY * reach;
+      from.set(px * unit * near, py * unit * near, z);
+      from.x += now.x * 0.05 * (z + 1.2);
+      from.y -= now.y * 0.05 * (z + 1.2);
+      const layer = layers.find((l) => l.step === t.step);
+      to.set(0, layer ? layer.y : 0, 0);
+      stack.localToWorld(to);
+      t.group.position.lerpVectors(from, to, fold);
+      turn.set(-Math.sin(t.angle) * 0.14 + now.y * 0.1, Math.cos(t.angle) * 0.42 + now.x * 0.14, (1 - grow) * 1.6 - Math.cos(t.angle) * 0.2);
+      facing.setFromEuler(turn);
+      turn.set(-Math.PI / 2, 0, 0);
+      flat.setFromEuler(turn).premultiply(stack.quaternion);
+      t.group.quaternion.slerpQuaternions(facing, flat, fold);
+      t.group.scale.setScalar(Math.max(0.001, size * unit * near * t.size * grow * lerp(1, 0.4, fold) * (1 - smooth(clamp(fold * 4 - 3)))));
+    }
+  }
+
   function pose(p) {
     const narrow = width / height < 0.9;
     const open = smooth(clamp(p)); // hero to exploded view
     const whole = smooth(clamp(1 - Math.abs(p - 5))); // step 5 shows everything
-    const arrive = easeOut(intro);
+    const appear = easeOut(clamp((p - 0.28) / 0.5)); // the stack takes over from the bloom
 
-    const gap = lerp(narrow ? 0.62 : 0.72, 1.95, open) * lerp(1.7, 1, arrive) * lerp(1, 0.62, whole);
+    const gap = lerp(narrow ? 0.62 : 0.72, 1.95, open) * lerp(1, 0.62, whole);
     layers.forEach((l, i) => {
       l.y = (i - 2) * gap;
       const active = open * smooth(clamp(1 - Math.abs(p - l.step) * 1.15));
       l.group.position.y = l.y;
-      l.group.rotation.y = (1 - arrive) * (i - 2) * 0.5;
+      l.group.rotation.y = (1 - appear) * (i - 2) * 0.5;
       const s = lerp(1, 1.08, active);
       l.group.scale.set(s, 1, s);
       const show = lerp(0.001, 1, open);
@@ -315,7 +403,7 @@ export function createScene({ canvas, stage, nameEl, steps, reducedMotion }) {
     const i = Math.min(Math.floor(p), STEPS - 1);
     const focus = lerp(at(i), at(i + 1), smooth(p - i));
 
-    const top = layers[4].y + 0.62 + (1 - arrive) * 4;
+    const top = layers[4].y + 0.62;
     const bottom = layers[0].y - 0.9;
     const ballAt = (step) => (step === 0 ? top : step === 5 ? layers[4].y - gap * 0.45 : at(step) + 0.32);
     ball.position.y = lerp(ballAt(i), ballAt(i + 1), smooth(p - i));
@@ -332,19 +420,19 @@ export function createScene({ canvas, stage, nameEl, steps, reducedMotion }) {
 
     const viewH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
     const viewW = viewH * camera.aspect;
-    const heroScale = narrow ? viewW * 0.17 : Math.min(viewH * 0.158, viewW * 0.095);
     const openScale = (narrow ? Math.min(viewW * 0.17, viewH * 0.09) : Math.min(viewH * 0.15, viewW * 0.088)) * lerp(1, 0.86, whole);
-    const scale = lerp(heroScale, openScale, open);
+    const scale = openScale * Math.max(0.001, appear);
+    stack.visible = appear > 0.01;
     stack.scale.setScalar(scale);
     stack.rotation.set(
       lerp(0.86, 0.5, open) + now.y * 0.06,
       lerp(0.62, 0.72, open) + p * 0.16 + now.x * 0.12,
       lerp(-0.16, 0, open)
     );
-    const hero = narrow ? [viewW * 0.13, viewH * 0.025] : [viewW * 0.235, viewH * 0.06];
     const estate = narrow ? [0, viewH * 0.2] : [viewW * 0.22, 0];
     const drop = Math.cos(stack.rotation.x) * focus * scale * open;
-    stack.position.set(lerp(hero[0], estate[0], open), lerp(hero[1], estate[1], open) - drop, 0);
+    stack.position.set(estate[0], estate[1] - drop, 0);
+    poseBloom(p, viewH / height);
   }
 
   let frame = 0;
@@ -371,7 +459,7 @@ export function createScene({ canvas, stage, nameEl, steps, reducedMotion }) {
 
     if (intro < 1) {
       introStart ||= time;
-      intro = clamp((time - introStart) / 1500);
+      intro = clamp((time - introStart) / 1700);
     }
     const target = readProgress();
     const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 9);
@@ -380,6 +468,7 @@ export function createScene({ canvas, stage, nameEl, steps, reducedMotion }) {
     now.y += (pointer.y - now.y) * k * 0.6;
     backdrop.material.uniforms.uShift.value = Math.max(0, window.scrollY - stageTop) / height;
     stage.style.setProperty('--leave', clamp((window.scrollY - stageTop) / height).toFixed(4));
+    stage.classList.toggle('is-leaving', window.scrollY - stageTop > height * 0.2);
     pose(now.p);
     renderer.render(scene, camera);
 
@@ -414,6 +503,7 @@ export function createScene({ canvas, stage, nameEl, steps, reducedMotion }) {
     scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
     nameTexture.dispose();
     scene.environment.dispose();
+    stage.classList.remove('is-leaving');
     renderer.dispose();
   };
 }
