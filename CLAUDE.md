@@ -31,13 +31,20 @@ React and Vite portfolio. README.md has the commands and a map of the files.
   (`src/lib/symbols.js`); the Microsoft icons in `assets/` stay out of `public/` and the page.
 - If the palette changes, regenerate `favicon.*`, `logo*.png` and `og.jpg` in `public/`.
 
-## Planned: replace the 3D scroll scene
+## Planned: Higgsfield clips in place of the 3D scenes
 
-The plan is a Higgsfield clip scrubbed by scroll: frosted glass layers in a pale blue studio, one
-continuous camera move as they separate, light running through them, magenta at the AI layer.
+Agreed look: satin frosted glass in the page's pale blue studio, light running through fine lines in
+the glass from the centre hole out to each object, magenta only at the Azure and AI layer.
 
-- Agree on still images first, then make the clip. Quote the cost and get an OK before generating.
+- **Stack:** six 3-second clips, scrubbed by scroll, each running from one keyframe to the next. The
+  keyframes are in `assets/higgsfield/keyframes/`: the closed stack, then one per step in
+  `src/data.js`. `src/lib/progress.js` has the timing; a whole number is a keyframe.
+- **Hero:** one 8-second loop that starts and ends on `hero.jpg`, behind the name and portrait.
+- **Model:** Kling 4.5 at 1080p (`kling_4_5_preview`, `start_image` and `end_image`), 2.5 credits a
+  second. Higgsfield's default model costs over six times as much.
+- The generator drifts to teal and raspberry. The keyframes are corrected to the page's cyan, magenta
+  and background gradient, so start clips from these files, not from the originals on Higgsfield.
+- Quote the cost and get an OK before generating anything.
 - Keep the portrait as a separate image on top; never send it to a generator.
-- Keep the six steps in `src/data.js` lined up with the clip (`src/lib/progress.js` has the timing),
-  and keep the page complete without it (reduced motion, no JavaScript, slow connections). Phones
-  probably need a vertical version.
+- Keep the page complete without the clips (reduced motion, no JavaScript, slow connections). Phones
+  keep the 3D stack until there is a vertical set.

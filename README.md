@@ -37,6 +37,6 @@ GitHub Pages serves at bryanmoses.dev.
 | `src/components/` | Page sections |
 | `src/styles.css` | All styles |
 | `scripts/prerender.js` | Writes the page to static HTML after the build |
-| `assets/` | Microsoft icons for reference, with a preview page. Not part of the site |
+| `assets/` | Microsoft icons for reference, with a preview page, and the keyframes for the planned clips. Not part of the site |
 
 The scenes load after the page does. Without WebGL or JavaScript, all the content is still there.
