@@ -18,40 +18,41 @@ React and Vite portfolio. README.md has the commands and a map of the files.
 ## Design rules
 
 - Colors are tokens at the top of `src/styles.css`, based on Microsoft's Fluent brand ramp. The 3D
-  scenes have their own copies in `src/lib/glass.js`, `stack.js` and `symbols.js`; change both.
+  scenes have their own copies in `src/lib/glass.js`, `stack.js`, `slabs.js` and `symbols.js`; change both.
 - Cyan (`--signal`) goes on dark backgrounds only. On light ones use `--blue`.
 - The magenta to coral pair (`--ai-from`, `--ai-to`) is only for AI content.
 - Headlines are Mona Sans, body is Instrument Sans. A font change also touches the preloads in
   `scripts/prerender.js`.
 - The hero and the stack are separate scenes. The hero stays put while the stack slides over it as a
   sheet, so nothing passes from one to the other. Nothing 3D goes in front of the name or portrait.
-- Stack text alternates left and right, with the stack on the other side.
 - Don't self-host Segoe or use Microsoft product icons as decoration; their licences don't allow it.
   The certification badges are fine. The hero bloom uses symbols drawn for this site
   (`src/lib/symbols.js`); the Microsoft icons in `assets/` stay out of `public/` and the page.
 - If the palette changes, regenerate `favicon.*`, `logo*.png` and `og.jpg` in `public/`.
 
-## The clips
+## The stack
 
-Wide windows (at least 1100px and 3:2, `useMode` in `src/lib/use-scene.js`) play clips made on Higgsfield.
-Smaller ones, phones, and browsers that can't decode them get the 3D scenes, so keep both working.
-`assets/higgsfield/README.md` has the steps and prompts.
+One screen, drawn live with three.js. You click a layer or its label and a tooltip opens beside it. It is
+not a clip and doesn't follow the scroll: a Higgsfield film scrubbed by scrolling was tried and dropped, so
+don't use Higgsfield here. That film and its clips are in the history at `c62e055`.
 
-Look: satin frosted glass in the page's pale blue studio, light running through fine lines in the glass from the
-centre hole out to each object, magenta only at the Azure and AI layer.
+- The labels and tooltips are HTML, so they work with a keyboard and a screen reader. `stack.js` only moves
+  them, to keep them on the layers. Every layer has to open from its label as well as from the glass.
+- `layers` in `src/data.js` runs from the top of the stack down, then automation, which is the thread. A new
+  layer also needs a slab in `src/lib/slabs.js`.
+- Beside the stack on wide windows, the tooltip goes under it on narrow ones. The cutoff is a media query that
+  is in both `styles.css` and `stack.js`.
+- Without JavaScript or WebGL the same text is a plain list with everything showing.
+- With reduced motion only one frame is drawn after a change, so check that too.
 
-- **Stack:** six clips in `assets/higgsfield/clips/`, each running from one keyframe to the next. `npm run film`
-  (needs ffmpeg) joins them into `src/assets/film.mp4` and writes `film.json`, which the player needs. Run it
-  after changing a clip, and commit both.
-- **Playing it:** the scroll is the playhead. `reel.js` decodes frames ahead with WebCodecs, because seeking a
-  `<video>` was choppy. `progress.js` sets the pace: the picture slows at each step but never stops while you
-  scroll, and a spring evens out mouse-wheel clicks. Every frame in the film moves the picture equally far, so the
-  pace is set there and nowhere else.
-- **Hero:** an 8-second loop behind the name and portrait, sized by height so the tiles stay around the head.
+## The hero loop
+
+Wide windows (at least 1100px and 3:2, `useMode` in `src/lib/use-scene.js`) play an 8-second clip made on
+Higgsfield behind the name and portrait, sized by height so the tiles stay around the head. Everything else
+gets the same tiles as a 3D scene (`bloom.js`), so keep both working. With reduced motion it's a still.
+
+- `npm run loop` (needs ffmpeg) makes `src/assets/hero.mp4` and `hero.webp` from the clip in `assets/higgsfield`.
+  `assets/higgsfield/README.md` has the steps and the prompt.
 - Quote the cost and get an OK before generating anything, and never send the portrait to a generator.
-- The generator drifts to teal and raspberry. The keyframes are corrected to the page's colours, so start clips
-  from these files, not from the originals on Higgsfield.
-- Everything on a slab has to sit in the same place in every keyframe. The model slides the stack well but doesn't
-  turn it, and cross-fades anything that has moved on its layer.
-- Keep the page complete without the clips (no JavaScript, slow connections). With reduced motion the film cuts
-  from step to step and the hero is a still. Phones keep the 3D scenes until there is a vertical set.
+- The generator drifts to teal and raspberry. `hero.jpg` is corrected to the page's colours, so start from that
+  file, not from the original on Higgsfield.

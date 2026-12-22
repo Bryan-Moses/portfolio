@@ -178,6 +178,15 @@ export function createView({ canvas, reducedMotion, isVisible, measure, pose }) 
 
   return {
     scene,
+    camera,
+    /** Asks for a frame, when something other than the scroll or the pointer has changed. */
+    invalidate,
+    /** Measures the page again and asks for a frame, when something in it has moved. */
+    measure() {
+      if (!view.width) return;
+      measure(view);
+      invalidate();
+    },
     /** Starts drawing. Call it once the scene is filled; `watch` lists elements whose size matters. */
     start(watch) {
       for (const el of [canvas, ...watch]) observer.observe(el);

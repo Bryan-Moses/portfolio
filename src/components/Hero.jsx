@@ -11,7 +11,7 @@ export default function Hero() {
   const [mode, setMode] = useMode();
 
   const live = useScene(async (reducedMotion) => {
-    if (mode === 'film') {
+    if (mode === 'clip') {
       try {
         const { createLoop } = await import('../lib/loop');
         return await createLoop({ video: picture.current, root: hero.current, reducedMotion });
@@ -30,7 +30,7 @@ export default function Hero() {
 
   return (
     <header className={live ? 'hero is-live' : 'hero'} id="top" ref={hero}>
-      {mode === 'film'
+      {mode === 'clip'
         ? <video className="hero-canvas" ref={picture} muted loop playsInline disablePictureInPicture tabIndex={-1} aria-hidden="true" />
         : <canvas className="hero-canvas" ref={picture} aria-hidden="true" />}
       <h1 className="hero-name" ref={name}>

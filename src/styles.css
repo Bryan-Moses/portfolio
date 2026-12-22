@@ -73,8 +73,8 @@ h2 {
 /* Stage: the hero stays put while the stack slides over it like a sheet. */
 .stage { position: relative; }
 .hero, .estate { background: linear-gradient(var(--mist-top), var(--mist-bottom)); }
-.hero-canvas, .estate-canvas > * { display: block; width: 100%; opacity: 0; transition: opacity 0.5s; }
-.is-live .hero-canvas, .is-live .estate-canvas > * { opacity: 1; }
+.hero-canvas, .estate-canvas { display: block; width: 100%; opacity: 0; transition: opacity 0.5s; }
+.is-live .hero-canvas, .is-live .estate-canvas { opacity: 1; }
 
 .hero { --portrait: min(70svh, 46vw); position: sticky; top: min(0px, 100svh - 36rem); height: 100vh; height: 100svh; min-height: 36rem; overflow: hidden; }
 .hero-canvas { position: absolute; inset: 0; height: 100%; }
@@ -113,34 +113,95 @@ video.hero-canvas {
 .hero-lead { font-size: clamp(1.0625rem, 1.45vw, 1.375rem); line-height: 1.35; font-weight: 500; text-wrap: pretty; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
 
-/* Each step's text is sticky inside its step. It waits at --rest, then the next one arrives right
-   behind it on the other side, so there is no empty stretch between them. */
+/* What I look after: the glass stack, with a label beside each layer and a tooltip for the chosen one.
+   src/lib/stack.js sets --y, --reach and the tooltip's place, to keep them on the layers. */
 .estate {
-  --rest: max(4.5rem, 50svh - 14rem);
+  --tip: 25rem;
   position: relative;
-  padding-top: var(--rest);
+  padding-block: clamp(3rem, 7svh, 4.5rem) 6rem;
   border-radius: 40px 40px 0 0;
   overflow: clip;
   box-shadow: 0 -4px 24px rgb(6 23 36 / 0.12);
 }
-.estate-canvas { position: absolute; inset: 0; }
-.estate-canvas > * { position: sticky; top: 0; height: 100vh; height: 100lvh; object-fit: cover; }
-.step { position: relative; display: flex; align-items: flex-start; min-height: 115vh; min-height: 115svh; padding: 0 var(--gutter) 5rem; }
-.step:nth-of-type(even) { justify-content: flex-end; }
-.step:first-of-type { min-height: 145vh; min-height: 145svh; } /* the stack also opens during this one */
-.step-text {
-  --away: -5vw;
-  position: sticky; top: var(--rest); width: min(29rem, 38vw);
-  opacity: var(--show, 1);
-  transform: translateX(calc((1 - var(--show, 1)) * var(--away)));
+.estate-intro { position: relative; padding-inline: var(--gutter); pointer-events: none; }
+.estate-intro p { margin-top: 0.9rem; font-size: 1.1875rem; }
+.is-interactive .estate-intro { width: fit-content; }
+.is-interactive .estate-intro h2 { max-width: 5.2em; font-size: clamp(2.4rem, min(4.2vw, 8svh), 3.9rem); } /* two lines, clear of the stack */
+
+/* Without the 3D scene everything is showing, as a list. */
+.layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 3.5rem; margin-top: 3rem; padding-inline: var(--gutter); }
+.tip h3 { font: 650 clamp(1.45rem, 2vw, 1.8rem)/1.15 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
+.tip > p { margin-top: 0.85rem; text-wrap: pretty; }
+.tools { margin-top: 1.25rem; padding-left: 1.1rem; border-left: 4px solid var(--blue); font-weight: 600; line-height: 1.7; }
+[data-layer='cloud'] .tools { border-image: linear-gradient(var(--ai-from), var(--ai-to)) 1; }
+
+.estate.is-interactive { height: 100vh; height: 100svh; min-height: 38rem; padding-bottom: 0; }
+.estate-canvas { position: absolute; inset: 0; height: 100%; }
+.is-interactive .layers { display: block; margin: 0; padding: 0; }
+
+/* The label, then a line across to its layer. All of it can be clicked. */
+.layer-label {
+  --line: var(--blue);
+  position: absolute;
+  top: 0;
+  left: var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: var(--reach, 30%);
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 650 clamp(1.125rem, 1.65vw, 1.6rem)/1 var(--display);
+  letter-spacing: -0.02em;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  translate: 0 calc(var(--y, 50svh) - 50%);
+  opacity: 0;
+  transition: color 0.15s, opacity 0.5s;
 }
-.step:nth-of-type(even) .step-text { --away: 5vw; }
-/* Beside the film, which starts moving again before the text leaves. */
-@media (min-width: 1100px) and (min-aspect-ratio: 3/2) { .step-text { width: min(29rem, 33vw); } }
-.step-text p { margin-top: 1.25rem; font-size: 1.1875rem; line-height: 1.5; font-weight: 500; text-wrap: pretty; }
-.tools { margin-top: 1.75rem; padding-left: 1.1rem; border-left: 4px solid var(--blue); font-weight: 600; line-height: 1.75; }
-/* The last step is the Azure and AI one. */
-.step:last-child .tools { border-image: linear-gradient(var(--ai-from), var(--ai-to)) 1; }
+.is-live .layer-label { opacity: 1; }
+[data-layer='cloud'] .layer-label { --line: var(--ai-from); }
+.layer-label::before { content: ''; order: 2; flex: none; width: 9px; height: 9px; margin-left: -0.9rem; border-radius: 50%; background: var(--ink); transition: background-color 0.15s, scale 0.15s; }
+.layer-label::after { content: ''; order: 1; flex: 1; height: 2px; background: var(--ink); opacity: 0.28; transition: background-color 0.15s, opacity 0.15s; }
+/* data-hot is the pointer over the label or its layer. */
+.layer-label:is([data-hot], [aria-expanded='true']) { color: var(--line); }
+.layer-label:is([data-hot], [aria-expanded='true'])::before { background: var(--line); scale: 1.35; }
+.layer-label:is([data-hot], [aria-expanded='true'])::after { background: var(--line); opacity: 1; }
+
+.is-interactive .tip {
+  --line: var(--blue);
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: var(--tip);
+  padding: 1.75rem 1.9rem 1.9rem;
+  border-radius: 22px;
+  background: var(--ink);
+  color: #fff;
+  translate: var(--x, 0) var(--y, 0);
+  transform-origin: 0 var(--tip-at, 50%);
+  transition: opacity 0.2s, scale 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@starting-style { .is-interactive .tip { opacity: 0; scale: 0.94; } }
+.is-interactive [data-layer='cloud'] .tip { --line: var(--ai-from); }
+.is-interactive .tip h3 { padding-right: 2.25rem; }
+.is-interactive .tip > p { color: #cfe4fa; }
+.is-interactive .tools { border-color: var(--signal); }
+/* The point, and the line that joins it to the layer. */
+.is-interactive .tip::before {
+  content: ''; position: absolute; left: -7px; top: calc(var(--tip-at, 50%) - 11px); width: 22px; height: 22px;
+  border-radius: 5px; background: var(--ink); rotate: 45deg;
+}
+.is-interactive .tip::after { content: ''; position: absolute; right: calc(100% + 8px); top: calc(var(--tip-at, 50%) - 1px); width: calc(var(--lead, 0px) - 8px); height: 2px; background: var(--line); }
+.is-interactive .tip :focus-visible { outline-color: var(--signal); }
+.tip-close { position: absolute; top: 1.1rem; right: 1.1rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 12px; background: none; color: #cfe4fa; cursor: pointer; }
+.tip-close:hover { background: var(--ink-lift); color: #fff; }
+.tip-close path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
 /* Lab */
 .lab { position: relative; background: var(--ink); color: #fff; padding-block: clamp(4.5rem, 8vw, 7rem); }
@@ -300,7 +361,11 @@ video.hero-canvas {
 }
 .dock a[aria-current]::after { width: 1.25rem; opacity: 1; }
 
+@media (max-width: 1180px) {
+  .is-interactive .estate-intro p { max-width: 12rem; }
+}
 @media (max-width: 1080px) {
+  .estate { --tip: 20rem; }
   .hero { --portrait: min(66svh, 40vw); }
   .hero-name { bottom: calc(var(--portrait) * 0.5); }
   .hero-text { top: calc(100% - var(--portrait) * 0.45); }
@@ -311,7 +376,7 @@ video.hero-canvas {
   .stairs .stair-company { font-size: 0.8125rem; }
 }
 
-/* The scenes use the same 9/10 cutoff. The stack stands above the text here instead of beside it. */
+/* The scenes use the same 9/10 cutoff, and src/lib/stack.js the same query. */
 @media (max-width: 860px), (max-aspect-ratio: 9/10) {
   .hero { --portrait: auto; position: relative; top: auto; height: auto; min-height: 0; padding-top: 1.25rem; }
   .hero-canvas { height: 100vh; height: 100lvh; }
@@ -331,14 +396,20 @@ video.hero-canvas {
   .hero .button { background: var(--signal); color: var(--ink); }
   .hero .button-quiet { background: #0f548c; color: #fff; }
 
-  .estate { --rest: min(42svh, 100svh - 28.5rem); margin-top: -28px; border-radius: 28px 28px 0 0; }
-  .step { min-height: 110svh; padding-bottom: 2rem; }
-  .step-text, .step:nth-of-type(even) .step-text { --away: 0px; width: 100%; padding: 1.5rem; border-radius: 28px; background: rgb(250 252 255 / 0.86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-  .step-text h2 { font-size: 2.1rem; }
-  .step-text p { margin-top: 0.75rem; font-size: 1.0625rem; }
-  .tools { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 1rem; padding: 0; border: 0; font-size: 0.9063rem; line-height: 1.3; }
-  .tools li { padding: 0.3rem 0.65rem; border-radius: 8px; background: rgb(15 108 189 / 0.12); }
-  .step:last-child .tools li { background: rgb(199 62 204 / 0.14); }
+  .estate { margin-top: -28px; padding-top: 2.5rem; border-radius: 28px 28px 0 0; }
+  /* The tooltip goes under the stack, which has the top of the section to itself. */
+  .estate.is-interactive { height: auto; min-height: max(100svh, 44rem); padding-bottom: 5.5rem; }
+  .is-interactive .layers { padding: clamp(18rem, 43svh, 36rem) var(--gutter) 0; }
+  .is-interactive .estate-intro :is(h2, p) { max-width: none; }
+  .layer-label { gap: 0.6rem; height: 2.125rem; font-size: 1.0625rem; }
+  .layer-label::before { margin-left: -0.6rem; }
+  .is-interactive .tip { position: relative; width: auto; padding: 1.25rem 1.35rem 1.35rem; translate: none; scroll-margin-block: 1rem 5.5rem; transform-origin: var(--tip-at, 50%) 0; }
+  .is-interactive .tip::before { left: calc(var(--tip-at, 50%) - 11px); top: -7px; }
+  .is-interactive .tip::after { display: none; }
+  .is-interactive .tip > p { margin-top: 0.5rem; font-size: 1rem; line-height: 1.45; }
+  .tip-close { top: 0.7rem; right: 0.7rem; }
+  .is-interactive .tools { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.85rem; padding: 0; border: 0; font-size: 0.875rem; line-height: 1.3; }
+  .is-interactive .tools li { padding: 0.25rem 0.55rem; border-radius: 8px; background: var(--ink-lift); }
 
   .lab-intro, .role { grid-template-columns: minmax(0, 1fr); }
   .lab-board { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
