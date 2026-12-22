@@ -24,3 +24,7 @@ yarn-error.log*
 
 # claude
 .claude/
+
+# vite
+/dist
+/.ssr

@@ -1,0 +1,10 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+// Relative base so the same build works at bryanmoses.dev and at
+// bryan-moses.github.io/portfolio/.
+export default defineConfig({
+  base: './',
+  plugins: [react()],
+  build: { chunkSizeWarningLimit: 900 },
+});
