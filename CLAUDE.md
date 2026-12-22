@@ -13,6 +13,8 @@ React and Vite portfolio. README.md has the commands and a map of the files.
 
 - Merging to `main` does not publish. `npm run deploy` builds the current checkout and replaces the
   live site, so deploy only when asked, and from a checkout that has everything already live.
+- The film in the repo is a low-quality stand-in for now, so run `npm run film` before deploying. The live
+  site has the full-quality one.
 - After a deploy, GitHub Pages takes about a minute to serve the new build.
 
 ## Design rules
