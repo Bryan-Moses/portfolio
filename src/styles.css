@@ -281,8 +281,8 @@ h2 {
 .stairs li {
   position: absolute;
   bottom: 0;
-  left: calc(var(--x) * 100%);
-  width: calc(var(--w) * 100%);
+  left: calc(var(--inset) + var(--x) * (100% - var(--inset)));
+  width: calc(var(--w) * (100% - var(--inset)));
   height: calc(var(--h) * 23rem);
   background: linear-gradient(#b4d6fa, #ebf3fc);
   border-radius: 14px 14px 0 0;

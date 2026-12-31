@@ -63,6 +63,7 @@ export default function App() {
             <a className="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
             <a href={profile.linkedin}>LinkedIn</a>
             <a href={profile.github}>GitHub</a>
+            <a href={profile.resume}>Résumé</a>
           </p>
         </div>
       </footer>

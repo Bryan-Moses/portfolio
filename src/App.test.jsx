@@ -1,6 +1,7 @@
+import { existsSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { render } from './entry-server';
-import { certs, layers, navItems, roles, work } from './data';
+import { certs, layers, navItems, profile, roles, work } from './data';
 
 const html = render();
 const text = html.replace(/<!--.*?-->/g, '').replace(/&amp;/g, '&');
@@ -27,4 +28,9 @@ test('exactly one role is current, and roles are newest first', () => {
   expect(roles.filter((r) => !r.end)).toHaveLength(1);
   const starts = roles.map((r) => r.start[0] * 12 + r.start[1]);
   expect(starts).toEqual([...starts].sort((a, b) => b - a));
+});
+
+test('the résumé is linked and is really there', () => {
+  expect(html).toContain(`href="${profile.resume}"`);
+  expect(existsSync(`public/${profile.resume}`)).toBe(true);
 });

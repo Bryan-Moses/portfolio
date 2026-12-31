@@ -9,6 +9,7 @@ export const profile = {
   email: 'bryanmoses@comcast.net',
   linkedin: 'https://www.linkedin.com/in/bryan-moses-093607250',
   github: 'https://github.com/Bryan-Moses',
+  resume: './bryan-moses-resume.pdf', // in public/
   lead: 'I build secure Microsoft cloud workplaces, from the laptop on the desk to the identity that signs in to it.',
   now: 'Endpoint & IAM Engineer at Benesch Law, based in the Chicago area.',
 };

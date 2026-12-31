@@ -14,6 +14,9 @@ npm run dev
 All the copy (jobs, certifications, projects, links) is in `src/data.js`. The page title,
 description and structured data for search engines are in `index.html`.
 
+The résumé is a separate file, `public/bryan-moses-resume.pdf`. It doesn't follow `src/data.js`, so replace it
+when a job or certification changes.
+
 ## Publish
 
 ```bash

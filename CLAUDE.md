@@ -29,6 +29,8 @@ React and Vite portfolio. README.md has the commands and a map of the files.
   The certification badges are fine. The hero bloom uses symbols drawn for this site
   (`src/lib/symbols.js`); the Microsoft icons in `assets/` stay out of `public/` and the page.
 - If the palette changes, regenerate `favicon.*`, `logo*.png` and `og.jpg` in `public/`.
+- If the hero changes, retake `og.jpg`: the hero at 1200 by 630, without the dock and buttons.
+- `public/bryan-moses-resume.pdf` repeats the jobs, skills and certifications in `src/data.js`. Keep them in step.
 
 ## The stack
 
