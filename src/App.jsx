@@ -1,7 +1,8 @@
 import Dock from './components/Dock';
 import Experience from './components/Experience';
+import Hero from './components/Hero';
 import Lab from './components/Lab';
-import Stage from './components/Stage';
+import Stack from './components/Stack';
 import { certs, education, profile, work } from './data';
 
 export default function App() {
@@ -9,7 +10,11 @@ export default function App() {
     <>
       <a className="skip" href="#experience">Skip to experience</a>
       <main>
-        <Stage />
+        {/* The hero stays put while the stack slides over it. */}
+        <div className="stage">
+          <Hero />
+          <Stack />
+        </div>
         <Lab />
         <Experience />
 
@@ -58,6 +63,7 @@ export default function App() {
             <a className="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
             <a href={profile.linkedin}>LinkedIn</a>
             <a href={profile.github}>GitHub</a>
+            <a href={profile.resume}>Résumé</a>
           </p>
         </div>
       </footer>

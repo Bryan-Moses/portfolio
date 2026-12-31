@@ -6,8 +6,14 @@ export default function Dock() {
 
   useEffect(() => {
     const sections = ['top', ...navItems.map((n) => n.id)].map((id) => document.getElementById(id)).filter(Boolean);
+    // The hero stays put under the stack, so more than one can be in view. The later one is on top.
+    const inView = new Set();
     const observer = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      (entries) => {
+        for (const e of entries) inView[e.isIntersecting ? 'add' : 'delete'](e.target);
+        const top = sections.findLast((s) => inView.has(s));
+        if (top) setActive(top.id);
+      },
       { rootMargin: '-50% 0px -50% 0px' }
     );
     sections.forEach((s) => observer.observe(s));
